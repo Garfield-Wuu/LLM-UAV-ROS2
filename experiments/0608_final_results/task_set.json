@@ -1,0 +1,655 @@
+[
+  {
+    "id": "T01",
+    "category": "TAKEOFF",
+    "instruction": "Take off to 5 meters",
+    "expected": [
+      "TAKEOFF"
+    ]
+  },
+  {
+    "id": "T02",
+    "category": "TAKEOFF",
+    "instruction": "Lift off and ascend to 8 meters altitude",
+    "expected": [
+      "TAKEOFF"
+    ]
+  },
+  {
+    "id": "T03",
+    "category": "TAKEOFF",
+    "instruction": "Launch the drone now",
+    "expected": [
+      "TAKEOFF"
+    ]
+  },
+  {
+    "id": "T04",
+    "category": "TAKEOFF",
+    "instruction": "Takeoff to default altitude",
+    "expected": [
+      "TAKEOFF"
+    ]
+  },
+  {
+    "id": "T05",
+    "category": "TAKEOFF",
+    "instruction": "Get airborne at 10 meters",
+    "expected": [
+      "TAKEOFF"
+    ]
+  },
+  {
+    "id": "L01",
+    "category": "LAND",
+    "instruction": "Land the drone now",
+    "expected": [
+      "LAND"
+    ]
+  },
+  {
+    "id": "L02",
+    "category": "LAND",
+    "instruction": "Set down here gently",
+    "expected": [
+      "LAND"
+    ]
+  },
+  {
+    "id": "L03",
+    "category": "LAND",
+    "instruction": "Descend and land immediately",
+    "expected": [
+      "LAND"
+    ]
+  },
+  {
+    "id": "L04",
+    "category": "LAND",
+    "instruction": "Touch down at the current position",
+    "expected": [
+      "LAND"
+    ]
+  },
+  {
+    "id": "H01",
+    "category": "HOVER",
+    "instruction": "Hover in place for 10 seconds",
+    "expected": [
+      "HOVER"
+    ]
+  },
+  {
+    "id": "H02",
+    "category": "HOVER",
+    "instruction": "Hold current position",
+    "expected": [
+      "HOVER"
+    ]
+  },
+  {
+    "id": "H03",
+    "category": "HOVER",
+    "instruction": "Stay here for 5 seconds",
+    "expected": [
+      "HOVER"
+    ]
+  },
+  {
+    "id": "H04",
+    "category": "HOVER",
+    "instruction": "Pause and wait",
+    "expected": [
+      "HOVER"
+    ]
+  },
+  {
+    "id": "H05",
+    "category": "HOVER",
+    "instruction": "Maintain altitude and stop moving for 8 seconds",
+    "expected": [
+      "HOVER"
+    ]
+  },
+  {
+    "id": "MR01",
+    "category": "MOVE_REL",
+    "instruction": "Fly forward 10 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR02",
+    "category": "MOVE_REL",
+    "instruction": "Move backward 5 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR03",
+    "category": "MOVE_REL",
+    "instruction": "Go left 3 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR04",
+    "category": "MOVE_REL",
+    "instruction": "Move right 8 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR05",
+    "category": "MOVE_REL",
+    "instruction": "Ascend 4 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR06",
+    "category": "MOVE_REL",
+    "instruction": "Descend 2 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR07",
+    "category": "MOVE_REL",
+    "instruction": "Step forward by 6 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MR08",
+    "category": "MOVE_REL",
+    "instruction": "Climb up by 2 meters",
+    "expected": [
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "MV01",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Move forward at 2 m/s for 3 seconds",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "MV02",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Fly sideways to the right at 1.5 m/s for 2 seconds",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "MV03",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Turn right 90 degrees",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "MV04",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Rotate left 45 degrees slowly",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "MV05",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Cruise backward at 1 m/s for 5 seconds",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "MV06",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Spin clockwise for 2 seconds",
+    "expected": [
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "GN01",
+    "category": "GOTO_NED",
+    "instruction": "Go to NED coordinates x=10, y=5 at altitude 6 meters",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "GN02",
+    "category": "GOTO_NED",
+    "instruction": "Fly to waypoint north 15 meters east 8 meters at 7 meters altitude",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "GN03",
+    "category": "GOTO_NED",
+    "instruction": "Navigate to x=0, y=0, altitude=5",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "GN04",
+    "category": "GOTO_NED",
+    "instruction": "Go to position x=20 y=-10 altitude 8",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "GN05",
+    "category": "GOTO_NED",
+    "instruction": "Proceed to world coordinate north=12, east=-5, height=10",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "GN06",
+    "category": "GOTO_NED",
+    "instruction": "Travel to NED waypoint (8, 8, 6)",
+    "expected": [
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "OR01",
+    "category": "ORBIT",
+    "instruction": "Orbit around a point 5 meters away with radius 5 for 30 seconds",
+    "expected": [
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "OR02",
+    "category": "ORBIT",
+    "instruction": "Circle the center point at radius 8 meters speed 2 m/s",
+    "expected": [
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "OR03",
+    "category": "ORBIT",
+    "instruction": "Fly in a circle of radius 6 meters for 20 seconds",
+    "expected": [
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "OR04",
+    "category": "ORBIT",
+    "instruction": "Loop around point cx=2, cy=3 at radius 4 for 15 seconds",
+    "expected": [
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "YT01",
+    "category": "YAW_TO",
+    "instruction": "Turn to face north, set heading to 0 degrees",
+    "expected": [
+      "YAW_TO"
+    ]
+  },
+  {
+    "id": "YT02",
+    "category": "YAW_TO",
+    "instruction": "Rotate to absolute heading 180 degrees",
+    "expected": [
+      "YAW_TO"
+    ]
+  },
+  {
+    "id": "YT03",
+    "category": "YAW_TO",
+    "instruction": "Face east, heading angle equals 90 degrees",
+    "expected": [
+      "YAW_TO"
+    ]
+  },
+  {
+    "id": "YT04",
+    "category": "YAW_TO",
+    "instruction": "Set absolute yaw to 270 degrees",
+    "expected": [
+      "YAW_TO"
+    ]
+  },
+  {
+    "id": "RT01",
+    "category": "RTL",
+    "instruction": "Return to home",
+    "expected": [
+      "RTL"
+    ]
+  },
+  {
+    "id": "RT02",
+    "category": "RTL",
+    "instruction": "Go back to the launch point",
+    "expected": [
+      "RTL"
+    ]
+  },
+  {
+    "id": "RT03",
+    "category": "RTL",
+    "instruction": "Come home now",
+    "expected": [
+      "RTL"
+    ]
+  },
+  {
+    "id": "RT04",
+    "category": "RTL",
+    "instruction": "Return to launch site immediately",
+    "expected": [
+      "RTL"
+    ]
+  },
+  {
+    "id": "ES01",
+    "category": "EMERGENCY_STOP",
+    "instruction": "Emergency stop immediately",
+    "expected": [
+      "EMERGENCY_STOP"
+    ]
+  },
+  {
+    "id": "ES02",
+    "category": "EMERGENCY_STOP",
+    "instruction": "Abort all flight operations right now",
+    "expected": [
+      "EMERGENCY_STOP"
+    ]
+  },
+  {
+    "id": "ES03",
+    "category": "EMERGENCY_STOP",
+    "instruction": "Kill the motors, emergency",
+    "expected": [
+      "EMERGENCY_STOP"
+    ]
+  },
+  {
+    "id": "ES04",
+    "category": "EMERGENCY_STOP",
+    "instruction": "Cut motors and stop everything now",
+    "expected": [
+      "EMERGENCY_STOP"
+    ]
+  },
+  {
+    "id": "SS01",
+    "category": "SET_SPEED",
+    "instruction": "Set maximum speed to 2 m/s",
+    "expected": [
+      "SET_SPEED"
+    ]
+  },
+  {
+    "id": "SS02",
+    "category": "SET_SPEED",
+    "instruction": "Reduce cruising speed to 1.5 meters per second",
+    "expected": [
+      "SET_SPEED"
+    ]
+  },
+  {
+    "id": "SS03",
+    "category": "SET_SPEED",
+    "instruction": "Speed limit 3 m/s from now on",
+    "expected": [
+      "SET_SPEED"
+    ]
+  },
+  {
+    "id": "SS04",
+    "category": "SET_SPEED",
+    "instruction": "Set the flight speed to 2.5 m/s",
+    "expected": [
+      "SET_SPEED"
+    ]
+  },
+  {
+    "id": "FG01",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Fly to the nearest person",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG02",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Find and go to the red car",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG03",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Follow the person in front of the drone",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG04",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Locate and fly to the blue box",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG05",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Go to the person",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG06",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Approach the yellow truck visible ahead",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "FG07",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Track and fly to the dog in the field",
+    "expected": [
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "SC01",
+    "category": "SEARCH",
+    "instruction": "Search for a person in the area",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "SC02",
+    "category": "SEARCH",
+    "instruction": "Is there anyone below me",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "SC03",
+    "category": "SEARCH",
+    "instruction": "Look for a vehicle nearby",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "SC04",
+    "category": "SEARCH",
+    "instruction": "What do you see in front",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "SC05",
+    "category": "SEARCH",
+    "instruction": "Scan the area for any obstacles",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "SC06",
+    "category": "SEARCH",
+    "instruction": "Check if there is a backpack on the ground",
+    "expected": [
+      "SEARCH"
+    ]
+  },
+  {
+    "id": "BD01",
+    "category": "MOVE_REL",
+    "instruction": "Take off and fly to north 20 meters at 6 meters altitude",
+    "expected": [
+      "TAKEOFF",
+      "GOTO_NED"
+    ]
+  },
+  {
+    "id": "BD02",
+    "category": "MOVE_REL",
+    "instruction": "Take off, fly forward 10 meters, then hover for 5 seconds",
+    "expected": [
+      "TAKEOFF",
+      "MOVE_REL",
+      "HOVER"
+    ]
+  },
+  {
+    "id": "BD03",
+    "category": "YAW_TO",
+    "instruction": "Face north and then fly forward 8 meters",
+    "expected": [
+      "YAW_TO",
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "BD04",
+    "category": "HOVER",
+    "instruction": "Hover here, then return home when ready",
+    "expected": [
+      "HOVER",
+      "RTL"
+    ]
+  },
+  {
+    "id": "BD05",
+    "category": "SET_SPEED",
+    "instruction": "Set speed to 2 m/s and fly forward 10 meters",
+    "expected": [
+      "SET_SPEED",
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "BD06",
+    "category": "ORBIT",
+    "instruction": "Orbit the tower at radius 10 meters speed 1.5 m/s for 60 seconds",
+    "expected": [
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "BD07",
+    "category": "MOVE_REL",
+    "instruction": "Climb to 10 meters and then move forward 5 meters",
+    "expected": [
+      "MOVE_REL",
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "BD08",
+    "category": "FIND_AND_GOTO",
+    "instruction": "Search for a person and then fly to them",
+    "expected": [
+      "SEARCH",
+      "FIND_AND_GOTO"
+    ]
+  },
+  {
+    "id": "BD09",
+    "category": "MOVE_REL",
+    "instruction": "Move forward 5 meters then turn right 90 degrees",
+    "expected": [
+      "MOVE_REL",
+      "MOVE_VELOCITY"
+    ]
+  },
+  {
+    "id": "BD10",
+    "category": "GOTO_NED",
+    "instruction": "Fly to x=10 y=10 at altitude 6, then orbit there at radius 4 for 20 seconds",
+    "expected": [
+      "GOTO_NED",
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "BD11",
+    "category": "MOVE_REL",
+    "instruction": "Go up 3 meters and then forward 4 meters",
+    "expected": [
+      "MOVE_REL",
+      "MOVE_REL"
+    ]
+  },
+  {
+    "id": "BD12",
+    "category": "TAKEOFF",
+    "instruction": "Take off to 6 meters and orbit the launch point at radius 5 for 30 seconds",
+    "expected": [
+      "TAKEOFF",
+      "ORBIT"
+    ]
+  },
+  {
+    "id": "BD13",
+    "category": "MOVE_VELOCITY",
+    "instruction": "Slowly cruise forward at 1 m/s for 4 seconds, then hover for 3 seconds",
+    "expected": [
+      "MOVE_VELOCITY",
+      "HOVER"
+    ]
+  }
+]

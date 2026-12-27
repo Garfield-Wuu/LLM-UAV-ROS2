@@ -17,7 +17,7 @@ Only the parser and validator change between the two groups. Prompt, host, model
 
 ## Frozen runtime settings
 
-- Ollama host: `http://39.108.60.130:6300`
+- Ollama host: set `OLLAMA_HOST` to the base URL (local default `http://127.0.0.1:11434`). The historical server address is omitted.
 - API route: `/api/chat`
 - Sampling temperature: `0.1`
 - Stream mode: `false`

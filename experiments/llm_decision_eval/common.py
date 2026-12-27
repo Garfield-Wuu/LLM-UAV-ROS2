@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 
-OLLAMA_HOST = os.environ.get("ANTHROPIC_BASE_URL", "http://39.108.60.130:6300").rstrip("/")
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 MODEL_MAP = {
     "Qwen2.5-7B-Instruct": "qwen2.5:7b-instruct",
     "Llama 3.2-3B": "llama3.2:3b",

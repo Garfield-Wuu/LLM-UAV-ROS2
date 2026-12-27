@@ -1,0 +1,76 @@
+# 综合实验场景配置 —— 第五章
+#
+# 坐标说明：
+#   - bounds_ned: 在以起降点为原点的 NED 米制坐标下的矩形 (x_min, x_max, y_min, y_max)
+#     x 为北方向（+ 北 / - 南），y 为东方向（+ 东 / - 西）
+#   - 由 Unreal 世界坐标 (cm) 换算而来：ned = (ue_cm - home_ue_cm) / 100
+#   - home_ue_cm 仅供溯源，runner 不直接使用
+#
+# 采样规则：
+#   - 每个检查点在自己的 sample_box 内均匀采样
+#   - 检查点之间满足 min_separation_m
+#   - 每个检查点距起降点 (0,0) 至少 min_dist_from_home_m
+#
+# 任务原语高度：6 米（用户指定，所有场景统一）
+
+global:
+  cruise_altitude_m: 6.0
+  hover_observe_sec: 5.0
+  step_timeout_sec: 45.0          # 端到端避障：单原语放宽到 45s（EGO-Planner 绕行 + B 样条跟随更慢）
+  episode_timeout_sec: 300.0      # 端到端避障：单回合放宽到 5 分钟
+  fence_safety_margin_m: 3.0   # 留 3m 裕度避免贴墙
+
+scenarios:
+  # ─────────────────────────────────────────────────────────────
+  # 场景 A：园区违停车辆检测（区域巡检）
+  # ─────────────────────────────────────────────────────────────
+  citypark:
+    display_name: "园区违停车辆检测"
+    home_ue_cm: [3300, 11230]
+    bounds_ue_cm: [[2100, 4600], [11100, 19000]]
+    bounds_ned_m:
+      x: [-12.0, 13.0]
+      y: [-1.3,  77.7]
+    target_query: "parked car"
+    num_checkpoints: 2
+    # 把 0–77m 的东西长边切成两段，远近各采一个检查点
+    checkpoint_sample:
+      - name: "检查点 1"
+        x_range: [-9.0, 10.0]
+        y_range: [15.0, 35.0]
+      - name: "检查点 2"
+        x_range: [-9.0, 10.0]
+        y_range: [50.0, 70.0]
+    min_separation_m: 15.0
+    min_dist_from_home_m: 12.0
+    arrival_radius_m: 5.0          # 飞机距检查点 ≤ 5m 视为到达
+    # LLM 收到的自然语言指令模板（选项 A：坐标直接拼进指令）
+    instruction_template: |
+      从起降点起飞到 {altitude} 米高度，依次飞往如下两个检查点查看是否存在违停车辆，每个检查点到达后悬停 {hover} 秒确认目标，全部检查完成后返航降落。
+      - 检查点 1：NED 坐标 ({cp1_x:.1f}, {cp1_y:.1f}) 米
+      - 检查点 2：NED 坐标 ({cp2_x:.1f}, {cp2_y:.1f}) 米
+      目标特征：parked car（违停车辆）。
+
+  # ─────────────────────────────────────────────────────────────
+  # 场景 B：水库禁入区闯入检测（定点核查）
+  # ─────────────────────────────────────────────────────────────
+  lake:
+    display_name: "水库禁入区闯入检测"
+    home_ue_cm: [3250, 4000]
+    bounds_ue_cm: [[500, 6400], [-1000, 4000]]
+    bounds_ned_m:
+      x: [-27.5, 31.5]
+      y: [-50.0, 0.0]
+    target_query: "person"
+    num_checkpoints: 1
+    # 整个矩形内采一个目标位置（湖边带状区，朝西 10–45m）
+    checkpoint_sample:
+      - name: "禁入区"
+        x_range: [-24.0, 28.0]
+        y_range: [-45.0, -10.0]
+    min_separation_m: 0.0          # 单点无需分离
+    min_dist_from_home_m: 10.0
+    arrival_radius_m: 5.0
+    instruction_template: |
+      从起降点起飞到 {altitude} 米高度，飞往水库岸边禁入区（NED 坐标 ({cp1_x:.1f}, {cp1_y:.1f}) 米），检查是否有人员闯入；如发现人员，靠近至安全观察距离悬停 {hover} 秒确认，然后返航降落。
+      目标特征：person（人员）。

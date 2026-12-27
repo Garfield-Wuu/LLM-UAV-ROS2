@@ -1,0 +1,2 @@
+# Keep the captured CSV bytes, including newlines inside model responses.
+0608_final_results/results*/*.csv -text -whitespace

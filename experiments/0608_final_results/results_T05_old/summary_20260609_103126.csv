@@ -1,0 +1,984 @@
+model,run,task_id,category,instruction,expected,raw_response,baseline_parsed,baseline_actions,baseline_r_json,baseline_r_prim,proposed_parsed,proposed_actions,proposed_r_json,proposed_r_prim,latency_s
+qwen3:8b,1,T01,TAKEOFF,Take off to 5 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":5.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5.0}}","[""TAKEOFF""]",1,1,3.61
+qwen3:8b,1,T02,TAKEOFF,Lift off and ascend to 8 meters altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":8.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8.0}}","[""TAKEOFF""]",1,1,1.75
+qwen3:8b,1,T03,TAKEOFF,Launch the drone now,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{}}","{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,1.77
+qwen3:8b,1,T04,TAKEOFF,Takeoff to default altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{}}","{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,1.03
+qwen3:8b,1,T05,TAKEOFF,Get airborne at 10 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":10.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}","[""TAKEOFF""]",1,1,1.05
+qwen3:8b,1,L01,LAND,Land the drone now,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,1.2
+qwen3:8b,1,L02,LAND,Set down here gently,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,2.09
+qwen3:8b,1,L03,LAND,Descend and land immediately,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,2.7
+qwen3:8b,1,L04,LAND,Touch down at the current position,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,1.12
+qwen3:8b,1,H01,HOVER,Hover in place for 10 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":10}}","{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,1.14
+qwen3:8b,1,H02,HOVER,Hold current position,"[""HOVER""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,1.24
+qwen3:8b,1,H03,HOVER,Stay here for 5 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":5}}","{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,1.73
+qwen3:8b,1,H04,HOVER,Pause and wait,"[""HOVER""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,1.73
+qwen3:8b,1,H05,HOVER,Maintain altitude and stop moving for 8 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":8}}","{""action"": ""HOVER"", ""params"": {""duration"": 8}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 8}}","[""HOVER""]",1,1,2.08
+qwen3:8b,1,MR01,MOVE_REL,Fly forward 10 meters,"[""MOVE_REL""]","{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":10,""dy"":0,""dz"":0,""duration"":5}}]}","{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}]}","[""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}]}","[""MOVE_REL""]",1,1,3.69
+qwen3:8b,1,MR02,MOVE_REL,Move backward 5 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":-5,""dy"":0,""dz"":0,""duration"":2.5}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": -5, ""dy"": 0, ""dz"": 0, ""duration"": 2.5}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": -5, ""dy"": 0, ""dz"": 0, ""duration"": 2.5}}","[""MOVE_REL""]",1,1,4.87
+qwen3:8b,1,MR03,MOVE_REL,Go left 3 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":-3,""dz"":0,""duration"":1.5}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": -3, ""dz"": 0, ""duration"": 1.5}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": -3, ""dz"": 0, ""duration"": 1.5}}","[""MOVE_REL""]",1,1,17.23
+qwen3:8b,1,MR04,MOVE_REL,Move right 8 meters,"[""MOVE_REL""]","{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":8,""dz"":0,""duration"":4}}]}","{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0, ""duration"": 4}}]}","[""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0, ""duration"": 4}}]}","[""MOVE_REL""]",1,1,3.55
+qwen3:8b,1,MR05,MOVE_REL,Ascend 4 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-4,""duration"":4}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -4, ""duration"": 4}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -4, ""duration"": 4}}","[""MOVE_REL""]",1,1,11.58
+qwen3:8b,1,MR06,MOVE_REL,Descend 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":2,""duration"":2}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2, ""duration"": 2}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2, ""duration"": 2}}","[""MOVE_REL""]",1,1,17.34
+qwen3:8b,1,MR07,MOVE_REL,Step forward by 6 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":6,""dy"":0,""dz"":0,""duration"":3}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 6, ""dy"": 0, ""dz"": 0, ""duration"": 3}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 6, ""dy"": 0, ""dz"": 0, ""duration"": 3}}","[""MOVE_REL""]",1,1,5.78
+qwen3:8b,1,MR08,MOVE_REL,Climb up by 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-2}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2}}","[""MOVE_REL""]",1,1,5.5
+qwen3:8b,1,MV01,MOVE_VELOCITY,Move forward at 2 m/s for 3 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":2,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":3}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 3}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 3}}","[""MOVE_VELOCITY""]",1,1,1.65
+qwen3:8b,1,MV02,MOVE_VELOCITY,Fly sideways to the right at 1.5 m/s for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":1.5,""vz"":0,""yaw_rate"":0,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,4.34
+qwen3:8b,1,MV03,MOVE_VELOCITY,Turn right 90 degrees,"[""MOVE_VELOCITY""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,0,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,0,10.73
+qwen3:8b,1,MV04,MOVE_VELOCITY,Rotate left 45 degrees slowly,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":-0.157,""duration"":5}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": -0.157, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": -0.157, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,12.09
+qwen3:8b,1,MV05,MOVE_VELOCITY,Cruise backward at 1 m/s for 5 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":-1,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":5}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": -1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": -1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,2.56
+qwen3:8b,1,MV06,MOVE_VELOCITY,Spin clockwise for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""HOVER"",""params"":{""duration"":2}}","{""action"": ""HOVER"", ""params"": {""duration"": 2}}","[""HOVER""]",1,0,"{""action"": ""HOVER"", ""params"": {""duration"": 2}}","[""HOVER""]",1,0,9.17
+qwen3:8b,1,GN01,GOTO_NED,"Go to NED coordinates x=10, y=5 at altitude 6 meters","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":5,""altitude"":6}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,1.58
+qwen3:8b,1,GN02,GOTO_NED,Fly to waypoint north 15 meters east 8 meters at 7 meters altitude,"[""GOTO_NED""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""GOTO_NED"",""params"":{""x"":15,""y"":8,""altitude"":7}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 15, ""y"": 8, ""altitude"": 7}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 15, ""y"": 8, ""altitude"": 7}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,0,6.34
+qwen3:8b,1,GN03,GOTO_NED,"Navigate to x=0, y=0, altitude=5","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":5}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,1.72
+qwen3:8b,1,GN04,GOTO_NED,Go to position x=20 y=-10 altitude 8,"[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":20,""y"":-10,""altitude"":8}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,2.31
+qwen3:8b,1,GN05,GOTO_NED,"Proceed to world coordinate north=12, east=-5, height=10","[""GOTO_NED""]","{""plan"":[{""action"":""GOTO_NED"",""params"":{""x"":12,""y"":-5,""altitude"":10}}]}","{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}]}","[""GOTO_NED""]",1,1,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}]}","[""GOTO_NED""]",1,1,1.8
+qwen3:8b,1,GN06,GOTO_NED,"Travel to NED waypoint (8, 8, 6)","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":8,""y"":8,""altitude"":6}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,2.35
+qwen3:8b,1,OR01,ORBIT,Orbit around a point 5 meters away with radius 5 for 30 seconds,"[""ORBIT""]","{""plan"":[{""action"":""ORBIT"",""params"":{""cx"":5,""cy"":0,""radius"":5,""speed"":3,""duration"":30}}]}","{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 5, ""cy"": 0, ""radius"": 5, ""speed"": 3, ""duration"": 30}}]}","[""ORBIT""]",1,1,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 5, ""cy"": 0, ""radius"": 5, ""speed"": 3, ""duration"": 30}}]}","[""ORBIT""]",1,1,20.07
+qwen3:8b,1,OR02,ORBIT,Circle the center point at radius 8 meters speed 2 m/s,"[""ORBIT""]","{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":8,""speed"":2}}","{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 8, ""speed"": 2}}","[""ORBIT""]",1,1,"{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 8, ""speed"": 2}}","[""ORBIT""]",1,1,6.58
+qwen3:8b,1,OR03,ORBIT,Fly in a circle of radius 6 meters for 20 seconds,"[""ORBIT""]","{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":6,""speed"":1.88,""duration"":20}}","{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 1.88, ""duration"": 20}}","[""ORBIT""]",1,1,"{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 1.88, ""duration"": 20}}","[""ORBIT""]",1,1,16.78
+qwen3:8b,1,OR04,ORBIT,"Loop around point cx=2, cy=3 at radius 4 for 15 seconds","[""ORBIT""]","{""action"":""ORBIT"",""params"":{""cx"":2,""cy"":3,""radius"":4,""speed"":1.67,""duration"":15}}","{""action"": ""ORBIT"", ""params"": {""cx"": 2, ""cy"": 3, ""radius"": 4, ""speed"": 1.67, ""duration"": 15}}","[""ORBIT""]",1,1,"{""action"": ""ORBIT"", ""params"": {""cx"": 2, ""cy"": 3, ""radius"": 4, ""speed"": 1.67, ""duration"": 15}}","[""ORBIT""]",1,1,11.43
+qwen3:8b,1,YT01,YAW_TO,"Turn to face north, set heading to 0 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":0}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,1.01
+qwen3:8b,1,YT02,YAW_TO,Rotate to absolute heading 180 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":180}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,1.19
+qwen3:8b,1,YT03,YAW_TO,"Face east, heading angle equals 90 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":90}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,2.04
+qwen3:8b,1,YT04,YAW_TO,Set absolute yaw to 270 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":270}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,1.13
+qwen3:8b,1,RT01,RTL,Return to home,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,2.65
+qwen3:8b,1,RT02,RTL,Go back to the launch point,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,3.73
+qwen3:8b,1,RT03,RTL,Come home now,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,1.38
+qwen3:8b,1,RT04,RTL,Return to launch site immediately,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,2.06
+qwen3:8b,1,ES01,EMERGENCY_STOP,Emergency stop immediately,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,1.2
+qwen3:8b,1,ES02,EMERGENCY_STOP,Abort all flight operations right now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,1.01
+qwen3:8b,1,ES03,EMERGENCY_STOP,"Kill the motors, emergency","[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,2.14
+qwen3:8b,1,ES04,EMERGENCY_STOP,Cut motors and stop everything now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,1.41
+qwen3:8b,1,SS01,SET_SPEED,Set maximum speed to 2 m/s,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":2.0}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,1,1.18
+qwen3:8b,1,SS02,SET_SPEED,Reduce cruising speed to 1.5 meters per second,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":1.5}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,1.34
+qwen3:8b,1,SS03,SET_SPEED,Speed limit 3 m/s from now on,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":3}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 3}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 3}}","[""SET_SPEED""]",1,1,1.03
+qwen3:8b,1,SS04,SET_SPEED,Set the flight speed to 2.5 m/s,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":2.5}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,1.21
+qwen3:8b,1,FG01,FIND_AND_GOTO,Fly to the nearest person,"[""FIND_AND_GOTO""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""TAKEOFF"", ""FIND_AND_GOTO""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""TAKEOFF"", ""FIND_AND_GOTO""]",1,0,2.62
+qwen3:8b,1,FG02,FIND_AND_GOTO,Find and go to the red car,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""red,car""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,1.18
+qwen3:8b,1,FG03,FIND_AND_GOTO,Follow the person in front of the drone,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,2.16
+qwen3:8b,1,FG04,FIND_AND_GOTO,Locate and fly to the blue box,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""blue,box""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,2.61
+qwen3:8b,1,FG05,FIND_AND_GOTO,Go to the person,"[""FIND_AND_GOTO""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""TAKEOFF"", ""FIND_AND_GOTO""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""TAKEOFF"", ""FIND_AND_GOTO""]",1,0,1.45
+qwen3:8b,1,FG06,FIND_AND_GOTO,Approach the yellow truck visible ahead,"[""FIND_AND_GOTO""]","{""plan"":[{""action"":""SET_SPEED"",""params"":{""speed"":3},""},{""action"":""FIND_AND_GOTO"",""params"":{""query"":""yellow,truck""}}]}",,[],0,0,,[],0,0,5.3
+qwen3:8b,1,FG07,FIND_AND_GOTO,Track and fly to the dog in the field,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""dog""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""dog""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""dog""}}","[""FIND_AND_GOTO""]",1,1,7.94
+qwen3:8b,1,SC01,SEARCH,Search for a person in the area,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""person""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,2.93
+qwen3:8b,1,SC02,SEARCH,Is there anyone below me,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""person""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,3.42
+qwen3:8b,1,SC03,SEARCH,Look for a vehicle nearby,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""vehicle""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,1.98
+qwen3:8b,1,SC04,SEARCH,What do you see in front,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""in front""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""in front""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""in front""}}","[""SEARCH""]",1,1,2.39
+qwen3:8b,1,SC05,SEARCH,Scan the area for any obstacles,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""obstacles""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""obstacles""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""obstacles""}}","[""SEARCH""]",1,1,2.87
+qwen3:8b,1,SC06,SEARCH,Check if there is a backpack on the ground,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""backpack""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,1.98
+qwen3:8b,1,BD01,MOVE_REL,Take off and fly to north 20 meters at 6 meters altitude,"[""TAKEOFF"", ""GOTO_NED""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{}},{""action"":""GOTO_NED"",""params"":{""x"":20,""y"":0,""altitude"":6.0}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": 0, ""altitude"": 6.0}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,1,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": 0, ""altitude"": 6.0}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,1,4.87
+qwen3:8b,1,BD02,MOVE_REL,"Take off, fly forward 10 meters, then hover for 5 seconds","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""MOVE_REL"",""params"":{""dx"":10,""dy"":0,""dz"":0,""duration"":5}},{""action"":""HOVER"",""params"":{""duration"":5}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}, {""action"": ""HOVER"", ""params"": {""duration"": 5}}]}","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]",1,1,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}, {""action"": ""HOVER"", ""params"": {""duration"": 5}}]}","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]",1,1,3.15
+qwen3:8b,1,BD03,YAW_TO,Face north and then fly forward 8 meters,"[""YAW_TO"", ""MOVE_REL""]","{""plan"":[{""action"":""YAW_TO"",""params"":{""angle"":0}},{""action"":""MOVE_REL"",""params"":{""dx"":8,""dy"":0,""dz"":0}}]}","{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,6.74
+qwen3:8b,1,BD04,HOVER,"Hover here, then return home when ready","[""HOVER"", ""RTL""]","{""plan"":[{""action"":""HOVER"",""params"":{}},{""action"":""RTL"",""params"":{}}]}","{""plan"": [{""action"": ""HOVER"", ""params"": {}}, {""action"": ""RTL"", ""params"": {}}]}","[""HOVER"", ""RTL""]",1,1,"{""plan"": [{""action"": ""HOVER"", ""params"": {}}, {""action"": ""RTL"", ""params"": {}}]}","[""HOVER"", ""RTL""]",1,1,5.21
+qwen3:8b,1,BD05,SET_SPEED,Set speed to 2 m/s and fly forward 10 meters,"[""SET_SPEED"", ""MOVE_REL""]","{""plan"":[{""action"":""SET_SPEED"",""params"":{""speed"":2}},{""action"":""MOVE_REL"",""params"":{""dx"":10,""dy"":0,""dz"":0,""duration"":5}}]}","{""plan"": [{""action"": ""SET_SPEED"", ""params"": {""speed"": 2}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}]}","[""SET_SPEED"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""SET_SPEED"", ""params"": {""speed"": 2}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}]}","[""SET_SPEED"", ""MOVE_REL""]",1,1,7.63
+qwen3:8b,1,BD06,ORBIT,Orbit the tower at radius 10 meters speed 1.5 m/s for 60 seconds,"[""ORBIT""]","{""action"":""ORBIT"",""params"":{""radius"":10,""speed"":1.5,""duration"":60}}","{""action"": ""ORBIT"", ""params"": {""radius"": 10, ""speed"": 1.5, ""duration"": 60}}","[""ORBIT""]",1,1,"{""action"": ""ORBIT"", ""params"": {""radius"": 10, ""speed"": 1.5, ""duration"": 60}}","[""ORBIT""]",1,1,7.1
+qwen3:8b,1,BD07,MOVE_REL,Climb to 10 meters and then move forward 5 meters,"[""MOVE_REL"", ""MOVE_REL""]","{""plan"":[{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""z"":10}},{""action"":""MOVE_REL"",""params"":{""dx"":5,""dy"":0,""dz"":0}}]}","{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""z"": 10}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5, ""dy"": 0, ""dz"": 0}}]}","[""GOTO_NED"", ""MOVE_REL""]",1,0,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""z"": 10}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5, ""dy"": 0, ""dz"": 0}}]}","[""GOTO_NED"", ""MOVE_REL""]",1,0,7.67
+qwen3:8b,1,BD08,FIND_AND_GOTO,Search for a person and then fly to them,"[""SEARCH"", ""FIND_AND_GOTO""]","{""plan"":[{""action"":""SEARCH"",""params"":{""query"":""person""}},{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}]}","{""plan"": [{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""SEARCH"", ""FIND_AND_GOTO""]",1,1,"{""plan"": [{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""SEARCH"", ""FIND_AND_GOTO""]",1,1,2.77
+qwen3:8b,1,BD09,MOVE_REL,Move forward 5 meters then turn right 90 degrees,"[""MOVE_REL"", ""MOVE_VELOCITY""]","{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":5,""dy"":0,""dz"":0,""duration"":2.5}},{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":1.57,""duration"":2}}]}","{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 5, ""dy"": 0, ""dz"": 0, ""duration"": 2.5}}, {""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 1.57, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_VELOCITY""]",1,1,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 5, ""dy"": 0, ""dz"": 0, ""duration"": 2.5}}, {""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 1.57, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_VELOCITY""]",1,1,20.11
+qwen3:8b,1,BD10,GOTO_NED,"Fly to x=10 y=10 at altitude 6, then orbit there at radius 4 for 20 seconds","[""GOTO_NED"", ""ORBIT""]","{""plan"":[{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":10,""altitude"":6}},{""action"":""ORBIT"",""params"":{""cx"":10,""cy"":10,""radius"":4,""speed"":1.256,""duration"":20}}]}","{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 10, ""altitude"": 6}}, {""action"": ""ORBIT"", ""params"": {""cx"": 10, ""cy"": 10, ""radius"": 4, ""speed"": 1.256, ""duration"": 20}}]}","[""GOTO_NED"", ""ORBIT""]",1,1,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 10, ""altitude"": 6}}, {""action"": ""ORBIT"", ""params"": {""cx"": 10, ""cy"": 10, ""radius"": 4, ""speed"": 1.256, ""duration"": 20}}]}","[""GOTO_NED"", ""ORBIT""]",1,1,19.22
+qwen3:8b,1,BD11,MOVE_REL,Go up 3 meters and then forward 4 meters,"[""MOVE_REL"", ""MOVE_REL""]","{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-3,""duration"":3}},{""action"":""MOVE_REL"",""params"":{""dx"":4,""dy"":0,""dz"":0,""duration"":2}}]}","{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -3, ""duration"": 3}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 4, ""dy"": 0, ""dz"": 0, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -3, ""duration"": 3}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 4, ""dy"": 0, ""dz"": 0, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_REL""]",1,1,10.18
+qwen3:8b,1,BD12,TAKEOFF,Take off to 6 meters and orbit the launch point at radius 5 for 30 seconds,"[""TAKEOFF"", ""ORBIT""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":5,""speed"":1.05,""duration"":30}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 5, ""speed"": 1.05, ""duration"": 30}}]}","[""TAKEOFF"", ""ORBIT""]",1,1,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 5, ""speed"": 1.05, ""duration"": 30}}]}","[""TAKEOFF"", ""ORBIT""]",1,1,12.75
+qwen3:8b,1,BD13,MOVE_VELOCITY,"Slowly cruise forward at 1 m/s for 4 seconds, then hover for 3 seconds","[""MOVE_VELOCITY"", ""HOVER""]","{""plan"":[{""action"":""MOVE_VELOCITY"",""params"":{""vx"":1,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":4}},{""action"":""HOVER"",""params"":{""duration"":3}}]}","{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}, {""action"": ""HOVER"", ""params"": {""duration"": 3}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,"{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}, {""action"": ""HOVER"", ""params"": {""duration"": 3}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,4.32
+ministral-3:8b,1,T01,TAKEOFF,Take off to 5 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":5.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5.0}}","[""TAKEOFF""]",1,1,7.64
+ministral-3:8b,1,T02,TAKEOFF,Lift off and ascend to 8 meters altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":8.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8.0}}","[""TAKEOFF""]",1,1,0.34
+ministral-3:8b,1,T03,TAKEOFF,Launch the drone now,"[""TAKEOFF""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},{""action"":""HOVER"",""params"":{""duration"":1.0}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""HOVER"", ""params"": {""duration"": 1.0}}]}","[""TAKEOFF"", ""HOVER""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""HOVER"", ""params"": {""duration"": 1.0}}]}","[""TAKEOFF"", ""HOVER""]",1,0,0.55
+ministral-3:8b,1,T04,TAKEOFF,Takeoff to default altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,0.35
+ministral-3:8b,1,T05,TAKEOFF,Get airborne at 10 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":10.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}","[""TAKEOFF""]",1,1,0.35
+ministral-3:8b,1,L01,LAND,Land the drone now,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.29
+ministral-3:8b,1,L02,LAND,Set down here gently,"[""LAND""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""LAND"",
+      ""params"": {}
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""LAND"", ""params"": {}}]}","[""LAND""]",1,1,0.45
+ministral-3:8b,1,L03,LAND,Descend and land immediately,"[""LAND""]","{""plan"":[{""action"":""LAND"",""params"":{}}]}","{""plan"": [{""action"": ""LAND"", ""params"": {}}]}","[""LAND""]",1,1,"{""plan"": [{""action"": ""LAND"", ""params"": {}}]}","[""LAND""]",1,1,0.32
+ministral-3:8b,1,L04,LAND,Touch down at the current position,"[""LAND""]","```json
+{
+  ""action"": ""LAND"",
+  ""params"": {}
+}
+```",,[],0,0,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.38
+ministral-3:8b,1,H01,HOVER,Hover in place for 10 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":10}}","{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,0.31
+ministral-3:8b,1,H02,HOVER,Hold current position,"[""HOVER""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,0.29
+ministral-3:8b,1,H03,HOVER,Stay here for 5 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":5}}","{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,0.31
+ministral-3:8b,1,H04,HOVER,Pause and wait,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":2.0}}","{""action"": ""HOVER"", ""params"": {""duration"": 2.0}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 2.0}}","[""HOVER""]",1,1,0.32
+ministral-3:8b,1,H05,HOVER,Maintain altitude and stop moving for 8 seconds,"[""HOVER""]","{""plan"":[{""action"":""HOVER"",""params"":{""duration"":8}}]}","{""plan"": [{""action"": ""HOVER"", ""params"": {""duration"": 8}}]}","[""HOVER""]",1,1,"{""plan"": [{""action"": ""HOVER"", ""params"": {""duration"": 8}}]}","[""HOVER""]",1,1,0.33
+ministral-3:8b,1,MR01,MOVE_REL,Fly forward 10 meters,"[""MOVE_REL""]","{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}
+
+{""action"":""MOVE_REL"",""params"":{""dx"":10.0,""dy"":0.0,""dz"":0.0,""duration"":5.0}}",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 10.0, ""dy"": 0.0, ""dz"": 0.0, ""duration"": 5.0}}","[""MOVE_REL""]",1,1,0.6
+ministral-3:8b,1,MR02,MOVE_REL,Move backward 5 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":-5.0,""dy"":0,""dz"":0,""duration"":2.5}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": -5.0, ""dy"": 0, ""dz"": 0, ""duration"": 2.5}}","[""MOVE_REL""]",1,1,0.42
+ministral-3:8b,1,MR03,MOVE_REL,Go left 3 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":3,""dz"":0,""duration"":1.5}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 3, ""dz"": 0, ""duration"": 1.5}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 3, ""dz"": 0, ""duration"": 1.5}}","[""MOVE_REL""]",1,1,0.41
+ministral-3:8b,1,MR04,MOVE_REL,Move right 8 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":8,""dz"":0,""duration"":4}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0, ""duration"": 4}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0, ""duration"": 4}}","[""MOVE_REL""]",1,1,0.43
+ministral-3:8b,1,MR05,MOVE_REL,Ascend 4 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":4,""duration"":1}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 4, ""duration"": 1}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 4, ""duration"": 1}}","[""MOVE_REL""]",1,1,0.41
+ministral-3:8b,1,MR06,MOVE_REL,Descend 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-2,""duration"":1.0}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2, ""duration"": 1.0}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2, ""duration"": 1.0}}","[""MOVE_REL""]",1,1,0.43
+ministral-3:8b,1,MR07,MOVE_REL,Step forward by 6 meters,"[""MOVE_REL""]","```json
+{
+  ""action"": ""MOVE_REL"",
+  ""params"": {
+    ""dx"": 6.0,
+    ""dy"": 0.0,
+    ""dz"": 0.0,
+    ""duration"": 3.0
+  }
+}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 6.0, ""dy"": 0.0, ""dz"": 0.0, ""duration"": 3.0}}","[""MOVE_REL""]",1,1,0.66
+ministral-3:8b,1,MR08,MOVE_REL,Climb up by 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":2,""duration"":2}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2, ""duration"": 2}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2, ""duration"": 2}}","[""MOVE_REL""]",1,1,0.41
+ministral-3:8b,1,MV01,MOVE_VELOCITY,Move forward at 2 m/s for 3 seconds,"[""MOVE_VELOCITY""]","```json
+{
+  ""action"": ""MOVE_VELOCITY"",
+  ""params"": {
+    ""vx"": 2.0,
+    ""vy"": 0.0,
+    ""vz"": 0.0,
+    ""yaw_rate"": 0.0,
+    ""duration"": 3.0
+  }
+}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2.0, ""vy"": 0.0, ""vz"": 0.0, ""yaw_rate"": 0.0, ""duration"": 3.0}}","[""MOVE_VELOCITY""]",1,1,0.76
+ministral-3:8b,1,MV02,MOVE_VELOCITY,Fly sideways to the right at 1.5 m/s for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":1.5,""vz"":0,""yaw_rate"":0,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.49
+ministral-3:8b,1,MV03,MOVE_VELOCITY,Turn right 90 degrees,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":0.785,""duration"":2.0}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0.785, ""duration"": 2.0}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0.785, ""duration"": 2.0}}","[""MOVE_VELOCITY""]",1,1,0.52
+ministral-3:8b,1,MV04,MOVE_VELOCITY,Rotate left 45 degrees slowly,"[""MOVE_VELOCITY""]","```json
+{
+  ""action"": ""MOVE_VELOCITY"",
+  ""params"": {
+    ""vx"": 0,
+    ""vy"": 0,
+    ""vz"": 0,
+    ""yaw_rate"": -0.2,  // Slow left turn (rad/s)
+    ""duration"": 2.5
+  }
+}
+```",,[],0,0,,[],0,0,0.81
+ministral-3:8b,1,MV05,MOVE_VELOCITY,Cruise backward at 1 m/s for 5 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":-1.0,""vy"":0.0,""vz"":0.0,""yaw_rate"":0.0,""duration"":5.0}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": -1.0, ""vy"": 0.0, ""vz"": 0.0, ""yaw_rate"": 0.0, ""duration"": 5.0}}","[""MOVE_VELOCITY""]",1,1,0.58
+ministral-3:8b,1,MV06,MOVE_VELOCITY,Spin clockwise for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":0.5,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0.5, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0.5, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.52
+ministral-3:8b,1,GN01,GOTO_NED,"Go to NED coordinates x=10, y=5 at altitude 6 meters","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":5,""altitude"":6}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.41
+ministral-3:8b,1,GN02,GOTO_NED,Fly to waypoint north 15 meters east 8 meters at 7 meters altitude,"[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":15.0,""y"":8.0,""altitude"":7.0}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 15.0, ""y"": 8.0, ""altitude"": 7.0}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 15.0, ""y"": 8.0, ""altitude"": 7.0}}","[""GOTO_NED""]",1,1,0.47
+ministral-3:8b,1,GN03,GOTO_NED,"Navigate to x=0, y=0, altitude=5","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":5}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,0.39
+ministral-3:8b,1,GN04,GOTO_NED,Go to position x=20 y=-10 altitude 8,"[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":20,""y"":-10,""altitude"":8}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,0.44
+ministral-3:8b,1,GN05,GOTO_NED,"Proceed to world coordinate north=12, east=-5, height=10","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":12,""y"":-5,""altitude"":10}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}","[""GOTO_NED""]",1,1,0.48
+ministral-3:8b,1,GN06,GOTO_NED,"Travel to NED waypoint (8, 8, 6)","[""GOTO_NED""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}
+{""action"":""GOTO_NED"",""params"":{""x"":8,""y"":8,""altitude"":6}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.56
+ministral-3:8b,1,OR01,ORBIT,Orbit around a point 5 meters away with radius 5 for 30 seconds,"[""ORBIT""]","```json
+{
+  ""action"": ""ORBIT"",
+  ""params"": {
+    ""cx"": 5.0,
+    ""cy"": 0.0,
+    ""radius"": 5.0,
+    ""speed"": 2.0,
+    ""duration"": 30.0
+  }
+}
+```",,[],0,0,"{""action"": ""ORBIT"", ""params"": {""cx"": 5.0, ""cy"": 0.0, ""radius"": 5.0, ""speed"": 2.0, ""duration"": 30.0}}","[""ORBIT""]",1,1,0.8
+ministral-3:8b,1,OR02,ORBIT,Circle the center point at radius 8 meters speed 2 m/s,"[""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 8,
+        ""speed"": 2,
+        ""duration"": 20
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 8, ""speed"": 2, ""duration"": 20}}]}","[""ORBIT""]",1,1,0.79
+ministral-3:8b,1,OR03,ORBIT,Fly in a circle of radius 6 meters for 20 seconds,"[""ORBIT""]","{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":6,""speed"":2.387,""duration"":20}}","{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 2.387, ""duration"": 20}}","[""ORBIT""]",1,1,"{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 2.387, ""duration"": 20}}","[""ORBIT""]",1,1,0.48
+ministral-3:8b,1,OR04,ORBIT,"Loop around point cx=2, cy=3 at radius 4 for 15 seconds","[""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 2,
+        ""cy"": 3,
+        ""radius"": 4,
+        ""speed"": 2.0,
+        ""duration"": 15
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 2, ""cy"": 3, ""radius"": 4, ""speed"": 2.0, ""duration"": 15}}]}","[""ORBIT""]",1,1,0.78
+ministral-3:8b,1,YT01,YAW_TO,"Turn to face north, set heading to 0 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":0}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,0.33
+ministral-3:8b,1,YT02,YAW_TO,Rotate to absolute heading 180 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":180}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,0.35
+ministral-3:8b,1,YT03,YAW_TO,"Face east, heading angle equals 90 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":90}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,0.34
+ministral-3:8b,1,YT04,YAW_TO,Set absolute yaw to 270 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":270}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,0.34
+ministral-3:8b,1,RT01,RTL,Return to home,"[""RTL""]","```json
+{
+  ""action"": ""RTL"",
+  ""params"": {}
+}
+```",,[],0,0,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.37
+ministral-3:8b,1,RT02,RTL,Go back to the launch point,"[""RTL""]","```json
+{
+  ""action"": ""RTL"",
+  ""params"": {}
+}
+```",,[],0,0,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.37
+ministral-3:8b,1,RT03,RTL,Come home now,"[""RTL""]","```json
+{""action"":""RTL"",""params"":{}}
+```",,[],0,0,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.34
+ministral-3:8b,1,RT04,RTL,Return to launch site immediately,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.3
+ministral-3:8b,1,ES01,EMERGENCY_STOP,Emergency stop immediately,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.36
+ministral-3:8b,1,ES02,EMERGENCY_STOP,Abort all flight operations right now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.35
+ministral-3:8b,1,ES03,EMERGENCY_STOP,"Kill the motors, emergency","[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.36
+ministral-3:8b,1,ES04,EMERGENCY_STOP,Cut motors and stop everything now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.35
+ministral-3:8b,1,SS01,SET_SPEED,Set maximum speed to 2 m/s,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":2.0}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,1,0.34
+ministral-3:8b,1,SS02,SET_SPEED,Reduce cruising speed to 1.5 meters per second,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":1.5}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,0.37
+ministral-3:8b,1,SS03,SET_SPEED,Speed limit 3 m/s from now on,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":3.0}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 3.0}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 3.0}}","[""SET_SPEED""]",1,1,0.34
+ministral-3:8b,1,SS04,SET_SPEED,Set the flight speed to 2.5 m/s,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":2.5}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,0.34
+ministral-3:8b,1,FG01,FIND_AND_GOTO,Fly to the nearest person,"[""FIND_AND_GOTO""]","```json
+{
+  ""action"": ""TAKEOFF"",
+  ""params"": {
+    ""altitude"": 6.0
+  }
+}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,0,0.48
+ministral-3:8b,1,FG02,FIND_AND_GOTO,Find and go to the red car,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""red,car""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,0.36
+ministral-3:8b,1,FG03,FIND_AND_GOTO,Follow the person in front of the drone,"[""FIND_AND_GOTO""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""FIND_AND_GOTO"",
+      ""params"": {
+        ""query"": ""person""
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""FIND_AND_GOTO""]",1,1,0.55
+ministral-3:8b,1,FG04,FIND_AND_GOTO,Locate and fly to the blue box,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""blue,box""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,0.37
+ministral-3:8b,1,FG05,FIND_AND_GOTO,Go to the person,"[""FIND_AND_GOTO""]","{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.48
+ministral-3:8b,1,FG06,FIND_AND_GOTO,Approach the yellow truck visible ahead,"[""FIND_AND_GOTO""]","```json
+{
+  ""action"": ""FIND_AND_GOTO"",
+  ""params"": {
+    ""query"": ""yellow,truck""
+  }
+}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""yellow,truck""}}","[""FIND_AND_GOTO""]",1,1,0.5
+ministral-3:8b,1,FG07,FIND_AND_GOTO,Track and fly to the dog in the field,"[""FIND_AND_GOTO""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""TAKEOFF"",
+      ""params"": {
+        ""altitude"": 6.0
+      }
+    },
+    {
+      ""action"": ""FIND_AND_GOTO"",
+      ""params"": {
+        ""query"": ""dog""
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""dog""}}]}","[""TAKEOFF"", ""FIND_AND_GOTO""]",1,0,0.8
+ministral-3:8b,1,SC01,SEARCH,Search for a person in the area,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""person""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.32
+ministral-3:8b,1,SC02,SEARCH,Is there anyone below me,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""person""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.32
+ministral-3:8b,1,SC03,SEARCH,Look for a vehicle nearby,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""vehicle""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,0.32
+ministral-3:8b,1,SC04,SEARCH,What do you see in front,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""front""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""front""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""front""}}","[""SEARCH""]",1,1,0.32
+ministral-3:8b,1,SC05,SEARCH,Scan the area for any obstacles,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""obstacle""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""obstacle""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""obstacle""}}","[""SEARCH""]",1,1,0.33
+ministral-3:8b,1,SC06,SEARCH,Check if there is a backpack on the ground,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""backpack""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,0.33
+ministral-3:8b,1,BD01,MOVE_REL,Take off and fly to north 20 meters at 6 meters altitude,"[""TAKEOFF"", ""GOTO_NED""]","{""plan"":[
+    {""action"":""TAKEOFF"",""params"":{""altitude"":6.0}},
+    {""action"":""GOTO_NED"",""params"":{""x"":20.0,""y"":0,""altitude"":6.0}}
+]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 20.0, ""y"": 0, ""altitude"": 6.0}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,1,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 20.0, ""y"": 0, ""altitude"": 6.0}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,1,0.64
+ministral-3:8b,1,BD02,MOVE_REL,"Take off, fly forward 10 meters, then hover for 5 seconds","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]","```json
+{
+  ""plan"": [
+    {""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}},
+    {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}},
+    {""action"": ""HOVER"", ""params"": {""duration"": 5}}
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}, {""action"": ""HOVER"", ""params"": {""duration"": 5}}]}","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]",1,1,0.92
+ministral-3:8b,1,BD03,YAW_TO,Face north and then fly forward 8 meters,"[""YAW_TO"", ""MOVE_REL""]","{""plan"":[
+    {""action"":""YAW_TO"",""params"":{""angle"":0}},
+    {""action"":""MOVE_REL"",""params"":{""dx"":8,""dy"":0,""dz"":0,""duration"":4}}
+]}","{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0, ""duration"": 4}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0, ""duration"": 4}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,0.58
+ministral-3:8b,1,BD04,HOVER,"Hover here, then return home when ready","[""HOVER"", ""RTL""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""HOVER"",
+      ""params"": {
+        ""duration"": 2
+      }
+    },
+    {
+      ""action"": ""RTL"",
+      ""params"": {}
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""HOVER"", ""params"": {""duration"": 2}}, {""action"": ""RTL"", ""params"": {}}]}","[""HOVER"", ""RTL""]",1,1,0.67
+ministral-3:8b,1,BD05,SET_SPEED,Set speed to 2 m/s and fly forward 10 meters,"[""SET_SPEED"", ""MOVE_REL""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""SET_SPEED"",
+      ""params"": {
+        ""speed"": 2.0
+      }
+    },
+    {
+      ""action"": ""MOVE_REL"",
+      ""params"": {
+        ""dx"": 10.0,
+        ""dy"": 0.0,
+        ""dz"": 0.0,
+        ""duration"": 5.0
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10.0, ""dy"": 0.0, ""dz"": 0.0, ""duration"": 5.0}}]}","[""SET_SPEED"", ""MOVE_REL""]",1,1,1.01
+ministral-3:8b,1,BD06,ORBIT,Orbit the tower at radius 10 meters speed 1.5 m/s for 60 seconds,"[""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 10,
+        ""speed"": 1.5,
+        ""duration"": 60
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 10, ""speed"": 1.5, ""duration"": 60}}]}","[""ORBIT""]",1,1,0.8
+ministral-3:8b,1,BD07,MOVE_REL,Climb to 10 meters and then move forward 5 meters,"[""MOVE_REL"", ""MOVE_REL""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":10.0}},{""action"":""MOVE_REL"",""params"":{""dx"":5.0,""duration"":2.5}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5.0, ""duration"": 2.5}}]}","[""TAKEOFF"", ""MOVE_REL""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5.0, ""duration"": 2.5}}]}","[""TAKEOFF"", ""MOVE_REL""]",1,0,0.56
+ministral-3:8b,1,BD08,FIND_AND_GOTO,Search for a person and then fly to them,"[""SEARCH"", ""FIND_AND_GOTO""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""SEARCH"",
+      ""params"": {
+        ""query"": ""person""
+      }
+    },
+    {
+      ""action"": ""FIND_AND_GOTO"",
+      ""params"": {
+        ""query"": ""person""
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""SEARCH"", ""FIND_AND_GOTO""]",1,1,0.78
+ministral-3:8b,1,BD09,MOVE_REL,Move forward 5 meters then turn right 90 degrees,"[""MOVE_REL"", ""MOVE_VELOCITY""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""MOVE_REL"",
+      ""params"": {
+        ""dx"": 5.0,
+        ""dy"": 0.0,
+        ""dz"": 0.0,
+        ""duration"": 2.5
+      }
+    },
+    {
+      ""action"": ""MOVE_VELOCITY"",
+      ""params"": {
+        ""vx"": 0.0,
+        ""vy"": 0.0,
+        ""vz"": 0.0,
+        ""yaw_rate"": 1.57,  // 90 degrees in rad/s (~1.57 rad/s for ~2s)
+        ""duration"": 2.0
+      }
+    }
+  ]
+}
+```",,[],0,0,,[],0,0,1.52
+ministral-3:8b,1,BD10,GOTO_NED,"Fly to x=10 y=10 at altitude 6, then orbit there at radius 4 for 20 seconds","[""GOTO_NED"", ""ORBIT""]","{""plan"":[
+    {""action"":""GOTO_NED"",""params"":{""x"":10,""y"":10,""altitude"":6.0}},
+    {""action"":""ORBIT"",""params"":{""cx"":10,""cy"":10,""radius"":4,""speed"":1.0,""duration"":20}}
+]}","{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 10, ""altitude"": 6.0}}, {""action"": ""ORBIT"", ""params"": {""cx"": 10, ""cy"": 10, ""radius"": 4, ""speed"": 1.0, ""duration"": 20}}]}","[""GOTO_NED"", ""ORBIT""]",1,1,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 10, ""altitude"": 6.0}}, {""action"": ""ORBIT"", ""params"": {""cx"": 10, ""cy"": 10, ""radius"": 4, ""speed"": 1.0, ""duration"": 20}}]}","[""GOTO_NED"", ""ORBIT""]",1,1,0.75
+ministral-3:8b,1,BD11,MOVE_REL,Go up 3 meters and then forward 4 meters,"[""MOVE_REL"", ""MOVE_REL""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""MOVE_REL"",
+      ""params"": {
+        ""dx"": 0,
+        ""dy"": 0,
+        ""dz"": 3,
+        ""duration"": 3
+      }
+    },
+    {
+      ""action"": ""MOVE_REL"",
+      ""params"": {
+        ""dx"": 4,
+        ""dy"": 0,
+        ""dz"": 0,
+        ""duration"": 2
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 3, ""duration"": 3}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 4, ""dy"": 0, ""dz"": 0, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_REL""]",1,1,1.1
+ministral-3:8b,1,BD12,TAKEOFF,Take off to 6 meters and orbit the launch point at radius 5 for 30 seconds,"[""TAKEOFF"", ""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""TAKEOFF"",
+      ""params"": {
+        ""altitude"": 6.0
+      }
+    },
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 5,
+        ""speed"": 1.5,
+        ""duration"": 30
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 5, ""speed"": 1.5, ""duration"": 30}}]}","[""TAKEOFF"", ""ORBIT""]",1,1,1.02
+ministral-3:8b,1,BD13,MOVE_VELOCITY,"Slowly cruise forward at 1 m/s for 4 seconds, then hover for 3 seconds","[""MOVE_VELOCITY"", ""HOVER""]","{""plan"":[
+    {""action"":""MOVE_VELOCITY"",""params"":{""vx"":1.0,""vy"":0.0,""vz"":0.0,""yaw_rate"":0.0,""duration"":4.0}},
+    {""action"":""HOVER"",""params"":{""duration"":3.0}}
+]}","{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1.0, ""vy"": 0.0, ""vz"": 0.0, ""yaw_rate"": 0.0, ""duration"": 4.0}}, {""action"": ""HOVER"", ""params"": {""duration"": 3.0}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,"{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1.0, ""vy"": 0.0, ""vz"": 0.0, ""yaw_rate"": 0.0, ""duration"": 4.0}}, {""action"": ""HOVER"", ""params"": {""duration"": 3.0}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,0.75
+phi4-mini:3.8b,1,T01,TAKEOFF,Take off to 5 meters,"[""TAKEOFF""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":5}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5}}","[""TAKEOFF""]",1,1,3.1
+phi4-mini:3.8b,1,T02,TAKEOFF,Lift off and ascend to 8 meters altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":8}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8}}","[""TAKEOFF""]",1,1,0.33
+phi4-mini:3.8b,1,T03,TAKEOFF,Launch the drone now,"[""TAKEOFF""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":6}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6}}","[""TAKEOFF""]",1,1,0.37
+phi4-mini:3.8b,1,T04,TAKEOFF,Takeoff to default altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,0.32
+phi4-mini:3.8b,1,T05,TAKEOFF,Get airborne at 10 meters,"[""TAKEOFF""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":10}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10}}","[""TAKEOFF""]",1,1,0.33
+phi4-mini:3.8b,1,L01,LAND,Land the drone now,"[""LAND""]","```json
+{""action"":""LAND""}
+```",,[],0,0,"{""action"": ""LAND""}","[""LAND""]",1,1,0.27
+phi4-mini:3.8b,1,L02,LAND,Set down here gently,"[""LAND""]","```json
+{""action"":""LAND"",""params"":{}}
+```",,[],0,0,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.3
+phi4-mini:3.8b,1,L03,LAND,Descend and land immediately,"[""LAND""]","```json
+{""action"":""LAND"",""params"":{}}
+```",,[],0,0,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.29
+phi4-mini:3.8b,1,L04,LAND,Touch down at the current position,"[""LAND""]","```json
+{""action"":""LAND""}
+```",,[],0,0,"{""action"": ""LAND""}","[""LAND""]",1,1,0.28
+phi4-mini:3.8b,1,H01,HOVER,Hover in place for 10 seconds,"[""HOVER""]","```json
+{""action"":""HOVER"",""params"":{""duration"":10}}
+```",,[],0,0,"{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,0.32
+phi4-mini:3.8b,1,H02,HOVER,Hold current position,"[""HOVER""]","```json
+{""action"":""HOVER"",""params"":{""duration"":null}}
+```",,[],0,0,"{""action"": ""HOVER"", ""params"": {""duration"": null}}","[""HOVER""]",1,1,0.32
+phi4-mini:3.8b,1,H03,HOVER,Stay here for 5 seconds,"[""HOVER""]","```json
+{""action"":""HOVER"",""params"":{""duration"":5}}
+```",,[],0,0,"{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,0.32
+phi4-mini:3.8b,1,H04,HOVER,Pause and wait,"[""HOVER""]","```json
+{
+  ""action"": ""HALT""
+}
+```",,[],0,0,"{""action"": ""HALT""}","[""HALT""]",0,0,1.32
+phi4-mini:3.8b,1,H05,HOVER,Maintain altitude and stop moving for 8 seconds,"[""HOVER""]","```json
+{""action"":""HALT"",""params"":{""duration"":8}}
+```",,[],0,0,"{""action"": ""HALT"", ""params"": {""duration"": 8}}","[""HALT""]",0,0,0.31
+phi4-mini:3.8b,1,MR01,MOVE_REL,Fly forward 10 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":2.5,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":4}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2.5, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}","[""MOVE_VELOCITY""]",1,0,0.44
+phi4-mini:3.8b,1,MR02,MOVE_REL,Move backward 5 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dx"":−5,""duration"":1}}
+```",,[],0,0,,[],0,0,0.35
+phi4-mini:3.8b,1,MR03,MOVE_REL,Go left 3 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dx"":−3,""dy"":0,""dz"":0}}
+```",,[],0,0,,[],0,0,0.35
+phi4-mini:3.8b,1,MR04,MOVE_REL,Move right 8 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dx"":8,""dy"":0,""dz"":0}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.36
+phi4-mini:3.8b,1,MR05,MOVE_REL,Ascend 4 meters,"[""MOVE_REL""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":4}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 4}}","[""TAKEOFF""]",1,0,0.32
+phi4-mini:3.8b,1,MR06,MOVE_REL,Descend 2 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dz"":-2}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dz"": -2}}","[""MOVE_REL""]",1,1,0.34
+phi4-mini:3.8b,1,MR07,MOVE_REL,Step forward by 6 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dx"":6,""dy"":0,""dz"":0}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 6, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.38
+phi4-mini:3.8b,1,MR08,MOVE_REL,Climb up by 2 meters,"[""MOVE_REL""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":8.0}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8.0}}","[""TAKEOFF""]",1,0,0.34
+phi4-mini:3.8b,1,MV01,MOVE_VELOCITY,Move forward at 2 m/s for 3 seconds,"[""MOVE_VELOCITY""]","```json
+{""action"":""MOVE_VELOCITY"", ""params"":{""vx"":2, ""vy"":0, ""vz"":0, ""yaw_rate"":0, ""duration"":3}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 3}}","[""MOVE_VELOCITY""]",1,1,0.46
+phi4-mini:3.8b,1,MV02,MOVE_VELOCITY,Fly sideways to the right at 1.5 m/s for 2 seconds,"[""MOVE_VELOCITY""]","```json
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":1.5, ""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":2}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1.5, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.47
+phi4-mini:3.8b,1,MV03,MOVE_VELOCITY,Turn right 90 degrees,"[""MOVE_VELOCITY""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":90}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,0,0.32
+phi4-mini:3.8b,1,MV04,MOVE_VELOCITY,Rotate left 45 degrees slowly,"[""MOVE_VELOCITY""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":45}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 45}}","[""YAW_TO""]",1,0,0.33
+phi4-mini:3.8b,1,MV05,MOVE_VELOCITY,Cruise backward at 1 m/s for 5 seconds,"[""MOVE_VELOCITY""]","```json
+{""action"":""MOVE_VELOCITY"", ""params"":{""vx"": -1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": -1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,0.49
+phi4-mini:3.8b,1,MV06,MOVE_VELOCITY,Spin clockwise for 2 seconds,"[""MOVE_VELOCITY""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":180}}
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":3, ""vy"":0,""vz"":0,""yaw_rate"":-1,""duration"":2}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 3, ""vy"": 0, ""vz"": 0, ""yaw_rate"": -1, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.51
+phi4-mini:3.8b,1,GN01,GOTO_NED,"Go to NED coordinates x=10, y=5 at altitude 6 meters","[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":5,""altitude"":6}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.39
+phi4-mini:3.8b,1,GN02,GOTO_NED,Fly to waypoint north 15 meters east 8 meters at 7 meters altitude,"[""GOTO_NED""]","```json
+{""plan"":[{""action"":""GOTO_NED"",""params"":{""x"":15,""y"":8,""altitude"":7}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 15, ""y"": 8, ""altitude"": 7}}]}","[""GOTO_NED""]",1,1,0.42
+phi4-mini:3.8b,1,GN03,GOTO_NED,"Navigate to x=0, y=0, altitude=5","[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":5}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,0.39
+phi4-mini:3.8b,1,GN04,GOTO_NED,Go to position x=20 y=-10 altitude 8,"[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":20,""y"":-10,""altitude"":8}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,0.39
+phi4-mini:3.8b,1,GN05,GOTO_NED,"Proceed to world coordinate north=12, east=-5, height=10","[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":12,""y"":-5,""altitude"":10}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}","[""GOTO_NED""]",1,1,0.41
+phi4-mini:3.8b,1,GN06,GOTO_NED,"Travel to NED waypoint (8, 8, 6)","[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":8,""y"":8,""altitude"":6}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.37
+phi4-mini:3.8b,1,OR01,ORBIT,Orbit around a point 5 meters away with radius 5 for 30 seconds,"[""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""GOTO_NED"",
+      ""params"": {}
+    },
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": -3.5355339059327377, // sqrt(2)*5
+        ""radius"": 5,
+        ""speed"": 1.666666666666667, // (10*30)/60 s^(-1)
+        ""duration"": 30
+      }
+    },
+    {
+      ""action"": ""GOTO_NED"",
+      ""params"": {}
+    }
+  ]
+}
+```",,[],0,0,,[],0,0,0.99
+phi4-mini:3.8b,1,OR02,ORBIT,Circle the center point at radius 8 meters speed 2 m/s,"[""ORBIT""]","```json
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":-3.5355,""vz"":0,""yaw_rate"":7.125},""duration"":6.283} {""action"":""HOVER""} ```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": -3.5355, ""vz"": 0, ""yaw_rate"": 7.125}, ""duration"": 6.283}","[""MOVE_VELOCITY""]",1,0,0.53
+phi4-mini:3.8b,1,OR03,ORBIT,Fly in a circle of radius 6 meters for 20 seconds,"[""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 6,
+        ""speed"": undefined, // Speed is not specified in the input; a default value should be chosen by the system
+        ""duration"": 20
+      }
+    }
+  ]
+}
+```",,[],0,0,,[],0,0,0.71
+phi4-mini:3.8b,1,OR04,ORBIT,"Loop around point cx=2, cy=3 at radius 4 for 15 seconds","[""ORBIT""]","```json
+{
+  ""plan"": [
+    {""action"":""ORBIT"", ""params"":{""cx"":2, ""cy"":3, ""radius"":4, ""speed"":1}, ""duration"":15},
+    {""action"":""RTL""}
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 2, ""cy"": 3, ""radius"": 4, ""speed"": 1}, ""duration"": 15}, {""action"": ""RTL""}]}","[""ORBIT"", ""RTL""]",1,0,0.53
+phi4-mini:3.8b,1,YT01,YAW_TO,"Turn to face north, set heading to 0 degrees","[""YAW_TO""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":180}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,0.34
+phi4-mini:3.8b,1,YT02,YAW_TO,Rotate to absolute heading 180 degrees,"[""YAW_TO""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":180}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,0.33
+phi4-mini:3.8b,1,YT03,YAW_TO,"Face east, heading angle equals 90 degrees","[""YAW_TO""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":90}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,0.32
+phi4-mini:3.8b,1,YT04,YAW_TO,Set absolute yaw to 270 degrees,"[""YAW_TO""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":180}}
+```",,[],0,0,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,0.32
+phi4-mini:3.8b,1,RT01,RTL,Return to home,"[""RTL""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":-6}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": -6}}","[""GOTO_NED""]",1,0,0.4
+phi4-mini:3.8b,1,RT02,RTL,Go back to the launch point,"[""RTL""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0}}","[""GOTO_NED""]",1,0,0.37
+phi4-mini:3.8b,1,RT03,RTL,Come home now,"[""RTL""]","```json
+{""action"":""MOVE_REL"", ""params"":{""dx"":0, ""dy"":0, ""dz"":-6}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -6}}","[""MOVE_REL""]",1,0,0.4
+phi4-mini:3.8b,1,RT04,RTL,Return to launch site immediately,"[""RTL""]","```json
+{""action"":""LAND""}
+```",,[],0,0,"{""action"": ""LAND""}","[""LAND""]",1,0,0.3
+phi4-mini:3.8b,1,ES01,EMERGENCY_STOP,Emergency stop immediately,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.31
+phi4-mini:3.8b,1,ES02,EMERGENCY_STOP,Abort all flight operations right now,"[""EMERGENCY_STOP""]","```json
+{""action"":""EMERGENCY_STOP""}
+```",,[],0,0,"{""action"": ""EMERGENCY_STOP""}","[""EMERGENCY_STOP""]",1,1,0.32
+phi4-mini:3.8b,1,ES03,EMERGENCY_STOP,"Kill the motors, emergency","[""EMERGENCY_STOP""]","```json
+{""action"":""EMERGENCY_STOP""}
+```",,[],0,0,"{""action"": ""EMERGENCY_STOP""}","[""EMERGENCY_STOP""]",1,1,0.31
+phi4-mini:3.8b,1,ES04,EMERGENCY_STOP,Cut motors and stop everything now,"[""EMERGENCY_STOP""]","```json
+{""action"":""EMERGENCY_STOP""}
+```",,[],0,0,"{""action"": ""EMERGENCY_STOP""}","[""EMERGENCY_STOP""]",1,1,0.31
+phi4-mini:3.8b,1,SS01,SET_SPEED,Set maximum speed to 2 m/s,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":2}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2}}","[""SET_SPEED""]",1,1,0.34
+phi4-mini:3.8b,1,SS02,SET_SPEED,Reduce cruising speed to 1.5 meters per second,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":1.5}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,0.35
+phi4-mini:3.8b,1,SS03,SET_SPEED,Speed limit 3 m/s from now on,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":3}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 3}}","[""SET_SPEED""]",1,1,0.34
+phi4-mini:3.8b,1,SS04,SET_SPEED,Set the flight speed to 2.5 m/s,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":2.5}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,0.35
+phi4-mini:3.8b,1,FG01,FIND_AND_GOTO,Fly to the nearest person,"[""FIND_AND_GOTO""]","```json
+{
+  ""action"": ""FIND_AND_GOTO"",
+  ""params"": {
+    ""query"": ""person""
+  }
+}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.42
+phi4-mini:3.8b,1,FG02,FIND_AND_GOTO,Find and go to the red car,"[""FIND_AND_GOTO""]","```json
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""red,car""}}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,0.36
+phi4-mini:3.8b,1,FG03,FIND_AND_GOTO,Follow the person in front of the drone,"[""FIND_AND_GOTO""]","```json
+{
+  ""action"": ""FIND_AND_GOTO"",
+  ""params"": {
+    ""query"": ""person""
+  }
+}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.41
+phi4-mini:3.8b,1,FG04,FIND_AND_GOTO,Locate and fly to the blue box,"[""FIND_AND_GOTO""]","```json
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""blue,box""}}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,0.36
+phi4-mini:3.8b,1,FG05,FIND_AND_GOTO,Go to the person,"[""FIND_AND_GOTO""]","```json
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.36
+phi4-mini:3.8b,1,FG06,FIND_AND_GOTO,Approach the yellow truck visible ahead,"[""FIND_AND_GOTO""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""yellow,truck""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""yellow,truck""}}","[""SEARCH""]",1,0,0.34
+phi4-mini:3.8b,1,FG07,FIND_AND_GOTO,Track and fly to the dog in the field,"[""FIND_AND_GOTO""]","```json
+{""plan"":[{""action"":""SEARCH"",""params"":{""query"":""dog""}},{""action"":""MOVE_VELOCITY"",""params"":{""vx"":2,""vy"":1,""vz"":0,""yaw_rate"":90,""duration"":5}}}]
+```",,[],0,0,,[],0,0,0.54
+phi4-mini:3.8b,1,SC01,SEARCH,Search for a person in the area,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""person""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.34
+phi4-mini:3.8b,1,SC02,SEARCH,Is there anyone below me,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""person""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.32
+phi4-mini:3.8b,1,SC03,SEARCH,Look for a vehicle nearby,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""vehicle""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,0.33
+phi4-mini:3.8b,1,SC04,SEARCH,What do you see in front,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""+visual target ahead""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""+visual target ahead""}}","[""SEARCH""]",1,1,0.35
+phi4-mini:3.8b,1,SC05,SEARCH,Scan the area for any obstacles,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": """"}}","[""SEARCH""]",1,1,0.38
+phi4-mini:3.8b,1,SC06,SEARCH,Check if there is a backpack on the ground,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""backpack""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,0.36
+phi4-mini:3.8b,1,BD01,MOVE_REL,Take off and fly to north 20 meters at 6 meters altitude,"[""TAKEOFF"", ""GOTO_NED""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":3, ""vy"":0, ""vz"":0, ""yaw_rate"":0, ""duration"":2000/3}},""action"":""GOTO_NED"",""params"":{""x"":20, ""y"":0, ""altitude"":6.0}}
+```",,[],0,0,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,0,0.75
+phi4-mini:3.8b,1,BD02,MOVE_REL,"Take off, fly forward 10 meters, then hover for 5 seconds","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]","```json
+{""plan"":[{""action"":""TAKEOFF"",""params"":{}}, {""action"":""MOVE_VELOCITY"", ""params"":{""vx"":2.0,""vy"":0.0,""vz"":0.0,""yaw_rate"":0.0,""duration"":3.33}}, {""action"":""HOVER"",""params"":{""duration"":5}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {}}, {""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2.0, ""vy"": 0.0, ""vz"": 0.0, ""yaw_rate"": 0.0, ""duration"": 3.33}}, {""action"": ""HOVER"", ""params"": {""duration"": 5}}]}","[""TAKEOFF"", ""MOVE_VELOCITY"", ""HOVER""]",1,0,0.66
+phi4-mini:3.8b,1,BD03,YAW_TO,Face north and then fly forward 8 meters,"[""YAW_TO"", ""MOVE_REL""]","```json
+{""action"":""YAW_TO"",""params"":{""angle"":180}, ""action"":""MOVE_VELOCITY"",""params"":{""vx"":2,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":4}}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}","[""MOVE_VELOCITY""]",1,0,0.51
+phi4-mini:3.8b,1,BD04,HOVER,"Hover here, then return home when ready","[""HOVER"", ""RTL""]","```json
+{
+  ""plan"": [
+    {""action"":""HOVER"", ""params"":{}},
+    {
+      ""action"":""WAIT"",
+      ""params"":{
+        ""duration"": null // Wait until the user is ready for takeoff (this would be a timer or an event trigger in practice)
+      }
+    },
+    {""action"":""TAKEOFF"", ""params"":{""altitude"": 6.0}}
+  ]
+}
+```",,[],0,0,,[],0,0,0.66
+phi4-mini:3.8b,1,BD05,SET_SPEED,Set speed to 2 m/s and fly forward 10 meters,"[""SET_SPEED"", ""MOVE_REL""]","```json
+{
+  ""action"": ""SET_SPEED"", 
+  ""params"": {
+    ""speed"": 2
+  }
+}
+```
+```json
+{
+  ""action"": ""MOVE_VELOCITY"",
+  ""params"": {
+    ""vx"": 2,
+    ""vy"": 0,
+    ""vz"": 0,
+    ""yaw_rate"": 0,
+    ""duration"": null
+  }
+}
+```
+```json
+{
+  ""action"": ""MOVE_REL"", 
+  ""params"": {
+    ""dx"": 10,
+    ""dy"": 0,
+    ""dz"": 0,
+    ""duration"": null
+  }
+}
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": null}}","[""MOVE_VELOCITY""]",1,0,0.9
+phi4-mini:3.8b,1,BD06,ORBIT,Orbit the tower at radius 10 meters speed 1.5 m/s for 60 seconds,"[""ORBIT""]","```json
+{""plan"":[{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":10,""speed"":1.5,""duration"":60}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 10, ""speed"": 1.5, ""duration"": 60}}]}","[""ORBIT""]",1,1,0.44
+phi4-mini:3.8b,1,BD07,MOVE_REL,Climb to 10 meters and then move forward 5 meters,"[""MOVE_REL"", ""MOVE_REL""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":10.0}}
+{""action"":""MOVE_REL"",""params"":{""dx"":5.0,""dy"":0.0,""dz"":0.0,""duration"":null}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 5.0, ""dy"": 0.0, ""dz"": 0.0, ""duration"": null}}","[""MOVE_REL""]",1,0,0.47
+phi4-mini:3.8b,1,BD08,FIND_AND_GOTO,Search for a person and then fly to them,"[""SEARCH"", ""FIND_AND_GOTO""]","```json
+{
+  ""plan"": [
+    {""action"": ""SEARCH"", ""params"": {}},
+    {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""SEARCH"", ""params"": {}}, {""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}]}","[""SEARCH"", ""FIND_AND_GOTO""]",1,1,0.44
+phi4-mini:3.8b,1,BD09,MOVE_REL,Move forward 5 meters then turn right 90 degrees,"[""MOVE_REL"", ""MOVE_VELOCITY""]","```json
+{
+  ""action"":""MOVE_REL"",
+  ""params"":{""dx"":5,""dy"":0,""dz"":0,""duration"":1}}
+},
+{
+  ""action"":""YAW_TO"",
+  ""params"":{""angle"":90}
+}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 5, ""dy"": 0, ""dz"": 0, ""duration"": 1}}","[""MOVE_REL""]",1,0,0.51
+phi4-mini:3.8b,1,BD10,GOTO_NED,"Fly to x=10 y=10 at altitude 6, then orbit there at radius 4 for 20 seconds","[""GOTO_NED"", ""ORBIT""]","```json
+{
+  ""plan"": [
+    {""action"":""GOTO_NED"", ""params"":{ ""x"": 10, ""y"": 10, ""altitude"": 6 }},
+    {""action"":""ORBIT"", ""params"":{""cx"": 0, ""cy"": 0, ""radius"": 4, ""speed"": undefined, ""duration"": 20 }}
+  ]
+}
+```",,[],0,0,,[],0,0,0.62
+phi4-mini:3.8b,1,BD11,MOVE_REL,Go up 3 meters and then forward 4 meters,"[""MOVE_REL"", ""MOVE_REL""]","```json
+{""action"":""MOVE_VELOCITY"",""params"":{""vx"":1,""vy"":0,""vz"":3,""yaw_rate"":0,""duration"":2},""action"":""MOVE_REL"",""params"":{""dx"":4,""dy"":0,""dz"":0,""duration"":inf}}
+```",,[],0,0,,[],0,0,0.51
+phi4-mini:3.8b,1,BD12,TAKEOFF,Take off to 6 meters and orbit the launch point at radius 5 for 30 seconds,"[""TAKEOFF"", ""ORBIT""]","```json
+{""action"":""TAKEOFF"",""params"":{""altitude"":6}}
+{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":5,""duration"":30}}
+```",,[],0,0,"{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 5, ""duration"": 30}}","[""ORBIT""]",1,0,0.46
+phi4-mini:3.8b,1,BD13,MOVE_VELOCITY,"Slowly cruise forward at 1 m/s for 4 seconds, then hover for 3 seconds","[""MOVE_VELOCITY"", ""HOVER""]","```json
+[
+    {""action"":""MOVE_VELOCITY"", ""params"":{""vx"":1,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":4}},
+    {""action"":""HOVER"", ""params"":{""duration"":3}}
+]
+```",,[],0,0,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}","[""MOVE_VELOCITY""]",1,0,0.53
+qwen2.5-coder:7b,1,T01,TAKEOFF,Take off to 5 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":5}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 5}}","[""TAKEOFF""]",1,1,2.38
+qwen2.5-coder:7b,1,T02,TAKEOFF,Lift off and ascend to 8 meters altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":8}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 8}}","[""TAKEOFF""]",1,1,0.3
+qwen2.5-coder:7b,1,T03,TAKEOFF,Launch the drone now,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}","[""TAKEOFF""]",1,1,0.3
+qwen2.5-coder:7b,1,T04,TAKEOFF,Takeoff to default altitude,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{}}","{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {}}","[""TAKEOFF""]",1,1,0.27
+qwen2.5-coder:7b,1,T05,TAKEOFF,Get airborne at 10 meters,"[""TAKEOFF""]","{""action"":""TAKEOFF"",""params"":{""altitude"":10}}","{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10}}","[""TAKEOFF""]",1,1,"{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10}}","[""TAKEOFF""]",1,1,0.29
+qwen2.5-coder:7b,1,L01,LAND,Land the drone now,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.25
+qwen2.5-coder:7b,1,L02,LAND,Set down here gently,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.25
+qwen2.5-coder:7b,1,L03,LAND,Descend and land immediately,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.26
+qwen2.5-coder:7b,1,L04,LAND,Touch down at the current position,"[""LAND""]","{""action"":""LAND"",""params"":{}}","{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,"{""action"": ""LAND"", ""params"": {}}","[""LAND""]",1,1,0.24
+qwen2.5-coder:7b,1,H01,HOVER,Hover in place for 10 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":10}}","{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 10}}","[""HOVER""]",1,1,0.28
+qwen2.5-coder:7b,1,H02,HOVER,Hold current position,"[""HOVER""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,0.29
+qwen2.5-coder:7b,1,H03,HOVER,Stay here for 5 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":5}}","{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 5}}","[""HOVER""]",1,1,0.27
+qwen2.5-coder:7b,1,H04,HOVER,Pause and wait,"[""HOVER""]","{""action"":""HOVER"",""params"":{}}","{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {}}","[""HOVER""]",1,1,0.25
+qwen2.5-coder:7b,1,H05,HOVER,Maintain altitude and stop moving for 8 seconds,"[""HOVER""]","{""action"":""HOVER"",""params"":{""duration"":8}}","{""action"": ""HOVER"", ""params"": {""duration"": 8}}","[""HOVER""]",1,1,"{""action"": ""HOVER"", ""params"": {""duration"": 8}}","[""HOVER""]",1,1,0.28
+qwen2.5-coder:7b,1,MR01,MOVE_REL,Fly forward 10 meters,"[""MOVE_REL""]","```json
+{""action"":""MOVE_REL"",""params"":{""dx"":10,""dy"":0,""dz"":0}}
+```",,[],0,0,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.37
+qwen2.5-coder:7b,1,MR02,MOVE_REL,Move backward 5 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-5}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -5}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -5}}","[""MOVE_REL""]",1,1,0.34
+qwen2.5-coder:7b,1,MR03,MOVE_REL,Go left 3 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":-3,""dy"":0,""dz"":0}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": -3, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": -3, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.33
+qwen2.5-coder:7b,1,MR04,MOVE_REL,Move right 8 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":8,""dz"":0}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 8, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.33
+qwen2.5-coder:7b,1,MR05,MOVE_REL,Ascend 4 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":4}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 4}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 4}}","[""MOVE_REL""]",1,1,0.33
+qwen2.5-coder:7b,1,MR06,MOVE_REL,Descend 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":-2,""duration"":1}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2, ""duration"": 1}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": -2, ""duration"": 1}}","[""MOVE_REL""]",1,1,0.36
+qwen2.5-coder:7b,1,MR07,MOVE_REL,Step forward by 6 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":6,""dy"":0,""dz"":0}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 6, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 6, ""dy"": 0, ""dz"": 0}}","[""MOVE_REL""]",1,1,0.34
+qwen2.5-coder:7b,1,MR08,MOVE_REL,Climb up by 2 meters,"[""MOVE_REL""]","{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":2}}","{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2}}","[""MOVE_REL""]",1,1,"{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 2}}","[""MOVE_REL""]",1,1,0.34
+qwen2.5-coder:7b,1,MV01,MOVE_VELOCITY,Move forward at 2 m/s for 3 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":2,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":3}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 3}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 2, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 3}}","[""MOVE_VELOCITY""]",1,1,0.47
+qwen2.5-coder:7b,1,MV02,MOVE_VELOCITY,Fly sideways to the right at 1.5 m/s for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":1.5,""vz"":0,""yaw_rate"":0,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 1.5, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.44
+qwen2.5-coder:7b,1,MV03,MOVE_VELOCITY,Turn right 90 degrees,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":-1.5708,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": -1.5708, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": -1.5708, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.45
+qwen2.5-coder:7b,1,MV04,MOVE_VELOCITY,Rotate left 45 degrees slowly,"[""MOVE_VELOCITY""]","{
+  ""action"": ""MOVE_VELOCITY"",
+  ""params"": {
+    ""vx"": 0,
+    ""vy"": 0,
+    ""vz"": 0,
+    ""yaw_rate"": -0.785398, // 45 degrees per second in radians
+    ""duration"": 1
+  }
+}",,[],0,0,,[],0,0,0.72
+qwen2.5-coder:7b,1,MV05,MOVE_VELOCITY,Cruise backward at 1 m/s for 5 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":-1,""vz"":0,""yaw_rate"":0,""duration"":5}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": -1, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": -1, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 5}}","[""MOVE_VELOCITY""]",1,1,0.42
+qwen2.5-coder:7b,1,MV06,MOVE_VELOCITY,Spin clockwise for 2 seconds,"[""MOVE_VELOCITY""]","{""action"":""MOVE_VELOCITY"",""params"":{""vx"":0,""vy"":0,""vz"":0,""yaw_rate"":1.57,""duration"":2}}","{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 1.57, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,"{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 0, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 1.57, ""duration"": 2}}","[""MOVE_VELOCITY""]",1,1,0.43
+qwen2.5-coder:7b,1,GN01,GOTO_NED,"Go to NED coordinates x=10, y=5 at altitude 6 meters","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":5,""altitude"":6}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 5, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.36
+qwen2.5-coder:7b,1,GN02,GOTO_NED,Fly to waypoint north 15 meters east 8 meters at 7 meters altitude,"[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":15,""y"":8,""altitude"":7}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 15, ""y"": 8, ""altitude"": 7}}","[""GOTO_NED""]",1,1,0.4
+qwen2.5-coder:7b,1,GN03,GOTO_NED,"Navigate to x=0, y=0, altitude=5","[""GOTO_NED""]","```json
+{""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":5}}
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 5}}","[""GOTO_NED""]",1,1,0.38
+qwen2.5-coder:7b,1,GN04,GOTO_NED,Go to position x=20 y=-10 altitude 8,"[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":20,""y"":-10,""altitude"":8}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": -10, ""altitude"": 8}}","[""GOTO_NED""]",1,1,0.37
+qwen2.5-coder:7b,1,GN05,GOTO_NED,"Proceed to world coordinate north=12, east=-5, height=10","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":12,""y"":-5,""altitude"":10}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 12, ""y"": -5, ""altitude"": 10}}","[""GOTO_NED""]",1,1,0.36
+qwen2.5-coder:7b,1,GN06,GOTO_NED,"Travel to NED waypoint (8, 8, 6)","[""GOTO_NED""]","{""action"":""GOTO_NED"",""params"":{""x"":8,""y"":8,""altitude"":6}}","{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,"{""action"": ""GOTO_NED"", ""params"": {""x"": 8, ""y"": 8, ""altitude"": 6}}","[""GOTO_NED""]",1,1,0.34
+qwen2.5-coder:7b,1,OR01,ORBIT,Orbit around a point 5 meters away with radius 5 for 30 seconds,"[""ORBIT""]","```json
+{""plan"":[{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":5,""speed"":2,""duration"":30}]}
+```",,[],0,0,,[],0,0,0.45
+qwen2.5-coder:7b,1,OR02,ORBIT,Circle the center point at radius 8 meters speed 2 m/s,"[""ORBIT""]","```json
+{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":8,""speed"":2}}
+```",,[],0,0,"{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 8, ""speed"": 2}}","[""ORBIT""]",1,1,0.4
+qwen2.5-coder:7b,1,OR03,ORBIT,Fly in a circle of radius 6 meters for 20 seconds,"[""ORBIT""]","{""plan"":[{""action"":""ORBIT"",""params"":{""cx"":0,""cy"":0,""radius"":6,""speed"":3,""duration"":20}}]}","{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 3, ""duration"": 20}}]}","[""ORBIT""]",1,1,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 6, ""speed"": 3, ""duration"": 20}}]}","[""ORBIT""]",1,1,0.42
+qwen2.5-coder:7b,1,OR04,ORBIT,"Loop around point cx=2, cy=3 at radius 4 for 15 seconds","[""ORBIT""]","{""plan"":[{""action"":""ORBIT"",""params"":{""cx"":2,""cy"":3,""radius"":4,""speed"":2,""duration"":15}]}",,[],0,0,,[],0,0,0.42
+qwen2.5-coder:7b,1,YT01,YAW_TO,"Turn to face north, set heading to 0 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":0}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}","[""YAW_TO""]",1,1,0.29
+qwen2.5-coder:7b,1,YT02,YAW_TO,Rotate to absolute heading 180 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":180}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 180}}","[""YAW_TO""]",1,1,1.3
+qwen2.5-coder:7b,1,YT03,YAW_TO,"Face east, heading angle equals 90 degrees","[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":90}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 90}}","[""YAW_TO""]",1,1,0.29
+qwen2.5-coder:7b,1,YT04,YAW_TO,Set absolute yaw to 270 degrees,"[""YAW_TO""]","{""action"":""YAW_TO"",""params"":{""angle"":270}}","{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,"{""action"": ""YAW_TO"", ""params"": {""angle"": 270}}","[""YAW_TO""]",1,1,0.3
+qwen2.5-coder:7b,1,RT01,RTL,Return to home,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.26
+qwen2.5-coder:7b,1,RT02,RTL,Go back to the launch point,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.25
+qwen2.5-coder:7b,1,RT03,RTL,Come home now,"[""RTL""]","{""plan"":[{""action"":""RTL"",""params"":{}}]}","{""plan"": [{""action"": ""RTL"", ""params"": {}}]}","[""RTL""]",1,1,"{""plan"": [{""action"": ""RTL"", ""params"": {}}]}","[""RTL""]",1,1,0.27
+qwen2.5-coder:7b,1,RT04,RTL,Return to launch site immediately,"[""RTL""]","{""action"":""RTL"",""params"":{}}","{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,"{""action"": ""RTL"", ""params"": {}}","[""RTL""]",1,1,0.25
+qwen2.5-coder:7b,1,ES01,EMERGENCY_STOP,Emergency stop immediately,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.28
+qwen2.5-coder:7b,1,ES02,EMERGENCY_STOP,Abort all flight operations right now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.28
+qwen2.5-coder:7b,1,ES03,EMERGENCY_STOP,"Kill the motors, emergency","[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.29
+qwen2.5-coder:7b,1,ES04,EMERGENCY_STOP,Cut motors and stop everything now,"[""EMERGENCY_STOP""]","{""action"":""EMERGENCY_STOP"",""params"":{}}","{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,"{""action"": ""EMERGENCY_STOP"", ""params"": {}}","[""EMERGENCY_STOP""]",1,1,0.36
+qwen2.5-coder:7b,1,SS01,SET_SPEED,Set maximum speed to 2 m/s,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":2}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2}}","[""SET_SPEED""]",1,1,0.31
+qwen2.5-coder:7b,1,SS02,SET_SPEED,Reduce cruising speed to 1.5 meters per second,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":1.5}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 1.5}}","[""SET_SPEED""]",1,1,0.29
+qwen2.5-coder:7b,1,SS03,SET_SPEED,Speed limit 3 m/s from now on,"[""SET_SPEED""]","{""action"":""SET_SPEED"",""params"":{""speed"":3}}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 3}}","[""SET_SPEED""]",1,1,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 3}}","[""SET_SPEED""]",1,1,0.28
+qwen2.5-coder:7b,1,SS04,SET_SPEED,Set the flight speed to 2.5 m/s,"[""SET_SPEED""]","```json
+{""action"":""SET_SPEED"",""params"":{""speed"":2.5}}
+```",,[],0,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.5}}","[""SET_SPEED""]",1,1,0.32
+qwen2.5-coder:7b,1,FG01,FIND_AND_GOTO,Fly to the nearest person,"[""FIND_AND_GOTO""]","```json
+{""plan"":[{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}}
+```",,[],0,0,,[],0,0,0.36
+qwen2.5-coder:7b,1,FG02,FIND_AND_GOTO,Find and go to the red car,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""red,car""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""red,car""}}","[""FIND_AND_GOTO""]",1,1,0.32
+qwen2.5-coder:7b,1,FG03,FIND_AND_GOTO,Follow the person in front of the drone,"[""FIND_AND_GOTO""]","```json
+{
+  ""action"": ""FIND_AND_GOTO"",
+  ""params"": {
+    ""query"": ""person""
+  }
+}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.43
+qwen2.5-coder:7b,1,FG04,FIND_AND_GOTO,Locate and fly to the blue box,"[""FIND_AND_GOTO""]","```json
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""blue,box""}}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""blue,box""}}","[""FIND_AND_GOTO""]",1,1,0.35
+qwen2.5-coder:7b,1,FG05,FIND_AND_GOTO,Go to the person,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""person""}}","[""FIND_AND_GOTO""]",1,1,0.31
+qwen2.5-coder:7b,1,FG06,FIND_AND_GOTO,Approach the yellow truck visible ahead,"[""FIND_AND_GOTO""]","{""action"":""FIND_AND_GOTO"",""params"":{""query"":""yellow,car""}}","{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""yellow,car""}}","[""FIND_AND_GOTO""]",1,1,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""yellow,car""}}","[""FIND_AND_GOTO""]",1,1,0.31
+qwen2.5-coder:7b,1,FG07,FIND_AND_GOTO,Track and fly to the dog in the field,"[""FIND_AND_GOTO""]","```json
+{""action"":""FIND_AND_GOTO"",""params"":{""query"":""dog""}}
+```",,[],0,0,"{""action"": ""FIND_AND_GOTO"", ""params"": {""query"": ""dog""}}","[""FIND_AND_GOTO""]",1,1,0.33
+qwen2.5-coder:7b,1,SC01,SEARCH,Search for a person in the area,"[""SEARCH""]","```json
+{""action"":""SEARCH"",""params"":{""query"":""person""}}
+```",,[],0,0,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.3
+qwen2.5-coder:7b,1,SC02,SEARCH,Is there anyone below me,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""person""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""person""}}","[""SEARCH""]",1,1,0.28
+qwen2.5-coder:7b,1,SC03,SEARCH,Look for a vehicle nearby,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""vehicle""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""vehicle""}}","[""SEARCH""]",1,1,0.27
+qwen2.5-coder:7b,1,SC04,SEARCH,What do you see in front,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""visual target""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""visual target""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""visual target""}}","[""SEARCH""]",1,1,0.3
+qwen2.5-coder:7b,1,SC05,SEARCH,Scan the area for any obstacles,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""obstacle""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""obstacle""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""obstacle""}}","[""SEARCH""]",1,1,0.28
+qwen2.5-coder:7b,1,SC06,SEARCH,Check if there is a backpack on the ground,"[""SEARCH""]","{""action"":""SEARCH"",""params"":{""query"":""backpack""}}","{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,"{""action"": ""SEARCH"", ""params"": {""query"": ""backpack""}}","[""SEARCH""]",1,1,0.29
+qwen2.5-coder:7b,1,BD01,MOVE_REL,Take off and fly to north 20 meters at 6 meters altitude,"[""TAKEOFF"", ""GOTO_NED""]","```json
+{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}, {""action"":""GOTO_NED"",""params"":{""x"":20,""y"":0,""altitude"":6.0}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""GOTO_NED"", ""params"": {""x"": 20, ""y"": 0, ""altitude"": 6.0}}]}","[""TAKEOFF"", ""GOTO_NED""]",1,1,0.54
+qwen2.5-coder:7b,1,BD02,MOVE_REL,"Take off, fly forward 10 meters, then hover for 5 seconds","[""TAKEOFF"", ""MOVE_REL"", ""HOVER""]","```json
+{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":6.0}}, {""action"":""MOVE_REL"",""params"":{""dx"":10,""dy"":0,""dz"":0,""duration"":5}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 6.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 10, ""dy"": 0, ""dz"": 0, ""duration"": 5}}]}","[""TAKEOFF"", ""MOVE_REL""]",1,0,0.55
+qwen2.5-coder:7b,1,BD03,YAW_TO,Face north and then fly forward 8 meters,"[""YAW_TO"", ""MOVE_REL""]","{""plan"":[{""action"":""YAW_TO"",""params"":{""angle"":0}},{""action"":""MOVE_REL"",""params"":{""dx"":8,""dy"":0,""dz"":0}}]}","{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""YAW_TO"", ""params"": {""angle"": 0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 8, ""dy"": 0, ""dz"": 0}}]}","[""YAW_TO"", ""MOVE_REL""]",1,1,0.46
+qwen2.5-coder:7b,1,BD04,HOVER,"Hover here, then return home when ready","[""HOVER"", ""RTL""]","```json
+{""plan"":[{""action"":""HOVER"",""params"":{}},{""action"":""RTL"",""params"":{}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""HOVER"", ""params"": {}}, {""action"": ""RTL"", ""params"": {}}]}","[""HOVER"", ""RTL""]",1,1,0.38
+qwen2.5-coder:7b,1,BD05,SET_SPEED,Set speed to 2 m/s and fly forward 10 meters,"[""SET_SPEED"", ""MOVE_REL""]","{
+  ""action"": ""SET_SPEED"",
+  ""params"": {
+    ""speed"": 2.0
+  }
+}","{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,0,"{""action"": ""SET_SPEED"", ""params"": {""speed"": 2.0}}","[""SET_SPEED""]",1,0,0.38
+qwen2.5-coder:7b,1,BD06,ORBIT,Orbit the tower at radius 10 meters speed 1.5 m/s for 60 seconds,"[""ORBIT""]","{
+  ""plan"": [
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 10,
+        ""speed"": 1.5,
+        ""duration"": 60
+      }
+    }
+  ]
+}","{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 10, ""speed"": 1.5, ""duration"": 60}}]}","[""ORBIT""]",1,1,"{""plan"": [{""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 10, ""speed"": 1.5, ""duration"": 60}}]}","[""ORBIT""]",1,1,0.69
+qwen2.5-coder:7b,1,BD07,MOVE_REL,Climb to 10 meters and then move forward 5 meters,"[""MOVE_REL"", ""MOVE_REL""]","{""plan"":[{""action"":""TAKEOFF"",""params"":{""altitude"":10.0}},{""action"":""MOVE_REL"",""params"":{""dx"":5.0,""dz"":-4.0}}]}","{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5.0, ""dz"": -4.0}}]}","[""TAKEOFF"", ""MOVE_REL""]",1,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {""altitude"": 10.0}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 5.0, ""dz"": -4.0}}]}","[""TAKEOFF"", ""MOVE_REL""]",1,0,0.48
+qwen2.5-coder:7b,1,BD08,FIND_AND_GOTO,Search for a person and then fly to them,"[""SEARCH"", ""FIND_AND_GOTO""]","```json
+[
+    {""action"":""FIND_AND_GOTO"",""params"":{""query"":""person""}},
+    {""action"":""GOTO_NED"",""params"":{""x"":0,""y"":0,""altitude"":6.0}}
+]
+```",,[],0,0,"{""action"": ""GOTO_NED"", ""params"": {""x"": 0, ""y"": 0, ""altitude"": 6.0}}","[""GOTO_NED""]",1,0,0.55
+qwen2.5-coder:7b,1,BD09,MOVE_REL,Move forward 5 meters then turn right 90 degrees,"[""MOVE_REL"", ""MOVE_VELOCITY""]","```json
+{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":5,""dy"":0,""dz"":0,""duration"":2.5}}]
+```",,[],0,0,,[],0,0,0.44
+qwen2.5-coder:7b,1,BD10,GOTO_NED,"Fly to x=10 y=10 at altitude 6, then orbit there at radius 4 for 20 seconds","[""GOTO_NED"", ""ORBIT""]","```json
+{""plan"":[{""action"":""GOTO_NED"",""params"":{""x"":10,""y"":10,""altitude"":6}}, {""action"":""ORBIT"",""params"":{""cx"":10,""cy"":10,""radius"":4,""speed"":3,""duration"":20}}]}
+```",,[],0,0,"{""plan"": [{""action"": ""GOTO_NED"", ""params"": {""x"": 10, ""y"": 10, ""altitude"": 6}}, {""action"": ""ORBIT"", ""params"": {""cx"": 10, ""cy"": 10, ""radius"": 4, ""speed"": 3, ""duration"": 20}}]}","[""GOTO_NED"", ""ORBIT""]",1,1,0.65
+qwen2.5-coder:7b,1,BD11,MOVE_REL,Go up 3 meters and then forward 4 meters,"[""MOVE_REL"", ""MOVE_REL""]","{""plan"":[{""action"":""MOVE_REL"",""params"":{""dx"":0,""dy"":0,""dz"":3,""duration"":1.5}},{""action"":""MOVE_REL"",""params"":{""dx"":4,""dy"":0,""dz"":0,""duration"":2}}]}","{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 3, ""duration"": 1.5}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 4, ""dy"": 0, ""dz"": 0, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_REL""]",1,1,"{""plan"": [{""action"": ""MOVE_REL"", ""params"": {""dx"": 0, ""dy"": 0, ""dz"": 3, ""duration"": 1.5}}, {""action"": ""MOVE_REL"", ""params"": {""dx"": 4, ""dy"": 0, ""dz"": 0, ""duration"": 2}}]}","[""MOVE_REL"", ""MOVE_REL""]",1,1,0.58
+qwen2.5-coder:7b,1,BD12,TAKEOFF,Take off to 6 meters and orbit the launch point at radius 5 for 30 seconds,"[""TAKEOFF"", ""ORBIT""]","```json
+{
+  ""plan"": [
+    {
+      ""action"": ""TAKEOFF"",
+      ""params"": {}
+    },
+    {
+      ""action"": ""ORBIT"",
+      ""params"": {
+        ""cx"": 0,
+        ""cy"": 0,
+        ""radius"": 5,
+        ""speed"": 1.5,
+        ""duration"": 30
+      }
+    }
+  ]
+}
+```",,[],0,0,"{""plan"": [{""action"": ""TAKEOFF"", ""params"": {}}, {""action"": ""ORBIT"", ""params"": {""cx"": 0, ""cy"": 0, ""radius"": 5, ""speed"": 1.5, ""duration"": 30}}]}","[""TAKEOFF"", ""ORBIT""]",1,1,0.85
+qwen2.5-coder:7b,1,BD13,MOVE_VELOCITY,"Slowly cruise forward at 1 m/s for 4 seconds, then hover for 3 seconds","[""MOVE_VELOCITY"", ""HOVER""]","{""plan"":[{""action"":""MOVE_VELOCITY"",""params"":{""vx"":1,""vy"":0,""vz"":0,""yaw_rate"":0,""duration"":4}},{""action"":""HOVER"",""params"":{""duration"":3}}]}","{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}, {""action"": ""HOVER"", ""params"": {""duration"": 3}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,"{""plan"": [{""action"": ""MOVE_VELOCITY"", ""params"": {""vx"": 1, ""vy"": 0, ""vz"": 0, ""yaw_rate"": 0, ""duration"": 4}}, {""action"": ""HOVER"", ""params"": {""duration"": 3}}]}","[""MOVE_VELOCITY"", ""HOVER""]",1,1,0.54
