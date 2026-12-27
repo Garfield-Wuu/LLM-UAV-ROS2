@@ -11,7 +11,7 @@
 
 - 自然语言或 JSON 指令转飞行动作
 - PX4 Offboard 执行闭环
-- **12 个动作协议**（含 `FIND_AND_GOTO` 视觉语义搜索 action）
+- **13 个动作**（含观察 `SEARCH` 和接近 `FIND_AND_GOTO`）
 - 多步 `plan` 顺序执行
 - TUI 状态监控
 - 回归测试
@@ -42,7 +42,7 @@
 | 中文文本指令 | ⚠️ 兼容保留 | 仍可用，用于快速手测和回归对照 |
 | JSON 动作协议 | ✅ 当前推荐 | 仍是最稳定的直接测试入口 |
 | Groq 推理模式 | ✅ 常用 | 启动 `llm_client` 时用方向键可选；需 `GROQ_API_KEY`（建议写入 `~/.bashrc`） |
-| Ollama 推理模式 | ✅ 常用 | 本地或远端均可；远端默认读 `ANTHROPIC_BASE_URL` / `ANTHROPIC_MODEL`（建议写入 `~/.bashrc`） |
+| Ollama 推理模式 | ✅ 常用 | 本地或远端均可；远端默认读 `OLLAMA_HOST` / `OLLAMA_MODEL`（建议写入 `~/.bashrc`） |
 | `launch/llm_flight.launch.py` | ❌ 已停用 | 因 `ros2 launch` 捕获 stdin，交互式输入不可用 |
 | 早期底层脚本如 `keyboard_velocity.py` | ⚠️ 保留留痕 | 不再是主流程，但对底层调试仍有参考价值 |
 
@@ -55,19 +55,19 @@
 - `MicroXRCEAgent` 已可直接调用
 - WSL2 环境建议在**每个 ROS 终端**执行：`export FASTDDS_BUILTIN_TRANSPORTS=UDPv4`（避免 FastDDS 共享内存问题）
 - 使用 **Groq**：已设置 `GROQ_API_KEY`（推荐写入 `~/.bashrc`，避免新开终端丢失）
-- 使用 **远端 Ollama**：已设置 `ANTHROPIC_BASE_URL`、`ANTHROPIC_MODEL`；网关若要求可再设 `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`（同上建议持久化）
+- 使用 **远端 Ollama**：已设置 `OLLAMA_HOST`、`OLLAMA_MODEL`。客户端使用 Ollama 原生 API
 - 使用 **本机 Ollama**：已安装并可 `ollama serve`，且本机 `ollama pull` 过所选模型
 
 ## 3. 标准启动顺序
 
-建议至少打开 **5** 个终端（A、B、**C / C' / C'' 三选一**、D、可选 E）。若要做 **`FIND_AND_GOTO` 自然语言找车/找人**、或要在 RViz **YOLOOverlay** 看检测框，还须再开 **第 6 个终端 F（语义感知链）**——**`planner_integration.launch.py` / `uav_sim.launch.py` 均不内置 YOLO**，须与主链并行启动 `semantic_perception.launch.py`（详见 PRD §4.2.1、§9 `T_YOLO`）。
+建议至少打开 **5** 个终端（A、B、**C / C' / C'' 三选一**、D、可选 E）。若要做 **`FIND_AND_GOTO` 自然语言找车/找人**、或要在 RViz **YOLOOverlay** 看检测框，还须再开 **第 6 个终端 F（语义感知链）**——**`planner_integration.launch.py` / `uav_sim.launch.py` 均不内置 YOLO**，须与主链并行启动 `semantic_perception.launch.py`（详见 PRD §4.2.1、§9 `T_YOLO`）。若要使用 **WebUI 上位机页面**，再开 **第 7 个终端 G（WebUI 桥接层）** 并打开浏览器。
 
 修改过 `hw_insight` 的 `launch/*.py` 后，须在本工作区执行 **`colcon build --packages-select hw_insight && source install/setup.bash`**，否则 `ros2 launch hw_insight …` 仍可能用 **install 目录里的旧 launch**。
 
 ### 终端 A：PX4 SITL
 
 ```bash
-cd /home/hw/px4v1.15.2
+cd ~/px4v1.15.2
 make px4_sitl_default none_iris
 ```
 
@@ -91,7 +91,7 @@ MicroXRCEAgent udp4 -p 8888
 **C — 仅手飞 / LLM（无 EGO-Planner）**
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -101,7 +101,7 @@ ros2 launch hw_insight text_command_test.launch.py
 **C' — 仿真 + 可选 EGO-Planner（避障联调推荐）**
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -119,7 +119,7 @@ ros2 launch hw_insight uav_sim.launch.py enable_ego_planner:=true use_rviz:=true
 与 `uav_sim` 二选一或按项目习惯选用；已含 AirSim、`move_velocity`、`text_command_bridge`、`ego_planner_integration`（RViz、`detections_image_overlay` 叠图节点等）。**仍不含** `yolo_world_detector`。
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -132,7 +132,7 @@ ros2 launch hw_insight planner_integration.launch.py use_rviz:=true
 在 **终端 C / C' / C'' 已成功出图**（`/airsim_node/PX4/CameraDepth1/Scene` 有频率）之后再起。默认 **`semantic_perception.launch.py`**：`inference_mode=on_query`（启动后不自动跑 GPU；**每条非空** `/uav/target_query` 推理一次）、`publish_target_goal=false`（不向 `/uav/target_goal` 抢发，避免与 bridge 规划目标冲突；若你要语义节点直驱 planner 再显式改参）。
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -146,25 +146,17 @@ ros2 launch hw_insight semantic_perception.launch.py
 
 `llm_client` 会在**启动时**用**方向键**选择推理后端与模型；Ollama 会先做一次 **warm-up**（冷启动加载模型），完成后再出现输入提示符。
 
-**推荐：先把密钥/远端地址写入 `~/.bashrc`，再 `source ~/.bashrc`**
+本机 Ollama 使用 `OLLAMA_HOST` 和 `OLLAMA_MODEL`。Groq 可选，只在需要云推理时将 `GROQ_API_KEY` 注入进程环境。不要把密钥写入源码或示例。
 
 ```bash
-# Groq（示例）
-echo 'export GROQ_API_KEY="gsk_你的key"' >> ~/.bashrc
-
-# 远端 Ollama 网关（与 Claude-Code 兼容的一组变量名，示例）
-echo 'export ANTHROPIC_BASE_URL="http://你的主机:端口"' >> ~/.bashrc
-echo 'export ANTHROPIC_MODEL="qwen3-coder:30b"' >> ~/.bashrc
-echo 'export ANTHROPIC_API_KEY="ollama"' >> ~/.bashrc
-echo 'export ANTHROPIC_AUTH_TOKEN="ollama"' >> ~/.bashrc
-
-source ~/.bashrc
+export OLLAMA_HOST=http://127.0.0.1:11434
+export OLLAMA_MODEL=qwen2.5-coder:7b
 ```
 
 **启动命令**
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -175,7 +167,7 @@ ros2 run hw_insight llm_client
 
 1. 方向键选择 **Groq Cloud** 或 **Ollama**，Enter 确认。
 2. **Groq**：方向键选预设模型或「自定义…」手动输入模型名；若已检测到 `GROQ_API_KEY`，回车即可沿用。
-3. **Ollama**：可回车保留 `ANTHROPIC_BASE_URL` 显示的主机；程序会尝试从 `{主机}/api/tags` **拉取已安装模型列表**，失败则回退预设列表；方向键选模型或「自定义…」。
+3. **Ollama**：可回车保留 `OLLAMA_HOST` 显示的主机；程序会尝试从 `{主机}/api/tags` **拉取已安装模型列表**，失败则回退预设列表；方向键选模型或「自定义…」。
 4. 选 **Ollama** 时会先 **预热**（终端显示进度），再打印欢迎横幅与**状态感知提示符**（例如 `[离线] ▶`、`[HOVERING|解锁] ▶`）。
 
 **离线与安全**
@@ -197,7 +189,7 @@ ros2 run hw_insight llm_client --ros-args -p llm_provider:=ollama
 
 ```bash
 ollama serve   # 另开终端常驻
-# 默认地址 http://127.0.0.1:11434 ，无需改 ANTHROPIC_BASE_URL 即可在菜单里选本机模型
+# 默认地址 http://127.0.0.1:11434 ，无需改 OLLAMA_HOST 即可在菜单里选本机模型
 ```
 
 历史说明：
@@ -208,12 +200,46 @@ ollama serve   # 另开终端常驻
 ### 终端 E：可选 TUI
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
 ros2 run hw_insight gcs_dashboard --ros-args -p refresh_rate_hz:=4.0
 ```
+
+### 终端 G：WebUI 上位机（可选，在 C'' 启动稳定后再开）
+
+在隔离的仿真环境中按需启动 WebSocket、视频和适配节点。服务绑定 127.0.0.1。如已向 `text_command_test.launch.py` 传入 `enable_webui:=true`，跳过这一步以免重复绑定端口。
+
+```bash
+cd ~/hw-ros2/ros2
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+ros2 launch hw_insight webui_bridge.launch.py
+```
+
+预期输出：
+- `[rosbridge_websocket] Rosbridge WebSocket server started on port 9090`
+- `[web_video_server] Waiting for image topics...`
+- `[webui_state_bridge] webui_state_bridge started`
+- `[system_health_publisher] system_health_publisher started`
+
+再另开终端（或后台）启动前端开发服务器：
+
+```bash
+cd ~/hw-ros2/webui
+npm ci
+npm run dev
+```
+
+浏览器访问 **http://localhost:5173**，顶栏 `ROS 2 Status` 变绿即连通。
+`LLM` 状态灯显示当前实际使用的推理后端与模型名（如 `Groq/llama-3.3-70b-versatile` 或 `Ollama/qwen3:30b`），由 `llm_client` 节点（终端 D）启动后自动广播，15 秒内未收到则显示 `OFFLINE`。
+
+**推荐启动顺序（含 WebUI）**：A → B → C'' → F → **G** → D → 浏览器
+
+> 注意：终端 G 无需与 D 同步；可在 C'' 稳定后随时启动，不影响飞控链。
+> 前提：`sudo apt install ros-humble-rosbridge-suite ros-humble-web-video-server`（已安装则跳过）。
 
 ## 4. 当前推荐开发流程
 
@@ -282,7 +308,7 @@ ros2 topic pub --once /uav/user_command std_msgs/msg/String \
 ### 4.5 回归测试
 
 ```bash
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -470,7 +496,7 @@ Phase 2 仍支持由 `semantic_target_tf_node.py` 或 `semantic_goal_to_planner.
 
 ```bash
 # 推荐：单入口仿真 + 规划
-cd /home/hw/hw-ros2/ros2
+cd ~/hw-ros2/ros2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export FASTDDS_BUILTIN_TRANSPORTS=UDPv4
@@ -516,7 +542,7 @@ ros2 topic pub --once /uav/user_command std_msgs/msg/String \
   当前 shell 未 `export GROQ_API_KEY`，或从未写入 `~/.bashrc`。写入后 `source ~/.bashrc` 再开 `llm_client`；交互界面若已检测到 key，直接回车即可沿用。
 
 - **Ollama 菜单里主机是 `localhost:11434`，不是远端**  
-  当前终端没有 `ANTHROPIC_BASE_URL`（新终端未继承临时 export）。把远端地址写入 `~/.bashrc` 后 `source ~/.bashrc`。
+  当前终端没有 `OLLAMA_HOST`（新终端未继承临时 export）。把远端地址写入 `~/.bashrc` 后 `source ~/.bashrc`。
 
 - **没有方向键菜单 / 想全自动启动**  
   非 TTY 或管道启动会跳过菜单；或命令行已带 `llm_provider` 等参数时也会跳过。需要菜单时请用真实终端执行 `ros2 run hw_insight llm_client`。

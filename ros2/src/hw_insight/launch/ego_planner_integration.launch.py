@@ -127,7 +127,7 @@ def generate_launch_description():
             {'grid_map/local_update_range_x': local_update_range_x},
             {'grid_map/local_update_range_y': local_update_range_y},
             {'grid_map/local_update_range_z': local_update_range_z},
-            {'grid_map/obstacles_inflation': 0.15},
+            {'grid_map/obstacles_inflation': 0.25},
             {'grid_map/local_map_margin': 5},
             # ground_height = 0.0：地图 Z 轴从 0m 开始（AirSim Blocks 地面在 ENU z≈0）。
             # 不用此参数过滤地面——改用 maxdist 限制来排除地面（见下方）。
@@ -140,15 +140,23 @@ def generate_launch_description():
             {'grid_map/use_depth_filter': True},
             {'grid_map/frame_id': 'world'},
             {'grid_map/pose_type': 2},
-            # 宽松超时：避免 AirSim 短暂卡帧触发 flag_depth_odom_timeout_ 锁死状态机
-            {'grid_map/odom_depth_timeout': 30.0},
-            # Camera intrinsics fallback: 320x240, FOV=90° → fx=fy=160, cx=160, cy=120
-            # formula: fx = (width/2) / tan(FOV/2) = 160/tan(45°) = 160
-            # Overridden at runtime by grid_map/camera_info subscription.
-            {'grid_map/fx': 160.0},
-            {'grid_map/fy': 160.0},
-            {'grid_map/cx': 160.0},
-            {'grid_map/cy': 120.0},
+            # 宽松超时：CityPark 等高复杂度场景下 AirSim 仿真步长会被 GPU 渲染
+            # 拖慢（实测 depth/odom 都掉到 5-7Hz），原 3s 超时会一击锁死 FSM。
+            # 放到 15s 让 grid_map 在 AirSim 偶发卡顿后还能自动恢复。
+            {'grid_map/odom_depth_timeout': 15.0},
+            # Camera intrinsics fallback for DEPTH stream (640x360, FOV=90°):
+            #   fx = (width/2) / tan(FOV/2) = 320 / tan(45°) = 320
+            #   cy = height/2 = 180
+            # 这些值仅在 grid_map/camera_info 订阅尚未到达前使用；正常运行时
+            # 会被 depth_restamper 转发的 CameraInfo 覆盖（注意 depth 图的内参
+            # 与 RGB 不同：当前 settings.json 中 RGB 和 Depth 都是 640×360,
+            # FOV 都是 90°——为了让 CityPark 这类高复杂度场景的渲染流畅，
+            # RGB 已从 1280×720 降到 640×360；YOLO-World v2-s 内部会
+            # LetterResize 到 640×640，所以 native 喂 640×360 反而更高效）。
+            {'grid_map/fx': 320.0},
+            {'grid_map/fy': 320.0},
+            {'grid_map/cx': 320.0},
+            {'grid_map/cy': 180.0},
             # AirSim DepthPlanar is float32 in metres; scale to uint16 mm
             {'grid_map/k_depth_scaling_factor': 1000.0},
             {'grid_map/skip_pixel': skip_pixel},
@@ -179,10 +187,10 @@ def generate_launch_description():
             {'manager/use_distinctive_trajs': True},
             {'manager/drone_id': 0},
             {'optimization/lambda_smooth': 1.0},
-            {'optimization/lambda_collision': 0.5},
+            {'optimization/lambda_collision': 1.5},
             {'optimization/lambda_feasibility': 0.1},
             {'optimization/lambda_fitness': 1.0},
-            {'optimization/dist0': 0.3},
+            {'optimization/dist0': 0.45},
             {'optimization/swarm_clearance': 0.5},
             {'optimization/max_vel': max_vel},
             {'optimization/max_acc': max_acc},

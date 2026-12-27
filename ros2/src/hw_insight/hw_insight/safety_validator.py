@@ -104,4 +104,14 @@ def validate_command(
         warnings.extend(simp_reasons)
         return {'action': action, 'params': {'query': simplified}}, warnings
 
+    if action == 'SEARCH':
+        from hw_insight.visual_query import simplify_visual_query
+
+        query = str(params.get('query', '')).strip()
+        if not query:
+            return {'action': 'HOVER', 'params': {}}, ['empty visual query']
+        simplified, simp_reasons = simplify_visual_query(query)
+        warnings.extend(simp_reasons)
+        return {'action': action, 'params': {'query': simplified}}, warnings
+
     return {'action': 'HOVER', 'params': {}}, [f'unsupported action {action}']

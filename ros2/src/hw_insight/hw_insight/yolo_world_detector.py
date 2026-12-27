@@ -30,7 +30,7 @@ Parameters
                                       continuous: 有新帧且满足间隔则持续推理
                                       on_query: 仅在收到 prompt_topic 新消息时
                                       对当前缓存帧推理一次（不按间隔轮询）
-  yolo_world_root           (str)   default /home/hw/YOLO-World
+  yolo_world_root           (str)   default ~/YOLO-World
   config_path               (str)   relative or absolute path to mmdet config
   weights_path              (str)   relative or absolute path to checkpoint
   work_dir                  (str)   mmengine work_dir (temp output)
@@ -66,7 +66,7 @@ _DEFAULT_CONFIG = (
 )
 _DEFAULT_WEIGHTS = 'weights/yolo_world_v2_s_stage1.pth'
 _DEFAULT_PROMPT = 'red car'
-_DEFAULT_YOLO_ROOT = '/home/hw/YOLO-World'
+_DEFAULT_YOLO_ROOT = osp.expanduser('~/YOLO-World')
 
 # airsim_ros publishes Scene/Depth as RELIABLE; BEST_EFFORT subscribers may not
 # match on some RMW stacks, so RGB uses RELIABLE to mirror RViz / airsim_node.

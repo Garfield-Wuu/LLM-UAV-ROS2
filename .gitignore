@@ -46,3 +46,12 @@ __pycache__/
 # ============================================================
 .DS_Store
 Thumbs.db
+
+# Local model credentials and generated runs
+.env
+.env.*
+!.env.example
+*.pem
+.pytest_cache/
+.venv/
+*.egg-info/

@@ -24,7 +24,7 @@
 
 ## Current Scope
 
-本协议定义 **12 个 action**，涵盖飞行控制动作（11 个）与视觉语义搜索动作（1 个），对应 `llm_client.py` 全部支持 action。
+本协议覆盖客户端的 **13 个 action**，包括 11 个飞行控制动作和 2 个视觉动作。观测用 `SEARCH`，接近目标用 `FIND_AND_GOTO`。
 
 语义感知链相关 topic（`FIND_AND_GOTO` 为上层入口，bridge 自动驱动下层）：
 
@@ -214,9 +214,21 @@ Affects `MOVE_REL`, `GOTO_NED`, and `ORBIT` related default speed behavior.
 **超时机制**：20 秒内未检测到置信度 ≥ 0.15 的目标，状态转为 `SEARCH_FAILED` 并回落 HOVER。
 
 **支持别名**（LLM 可使用任意一个）：
-`FIND`, `SEARCH`, `LOCATE`, `FLY_TO_TARGET`, `SEEK`, `VISUAL_GOTO`, `FIND_AND_FLY`, `TRACK_AND_GOTO`
+`FIND`, `LOCATE`, `FLY_TO_TARGET`, `SEEK`, `VISUAL_GOTO`, `FIND_AND_FLY`, `TRACK_AND_GOTO`
 
 **依赖**：需同时运行 `semantic_perception.launch.py`（yolo_world_detector + target_grounding_node + semantic_target_tf_node）。
+
+---
+
+### 13) SEARCH
+
+```json
+{"action": "SEARCH", "params": {"query": "red car"}}
+```
+
+观察当前位置的目标，向 `/uav/target_query` 发起查询。收到有效观测或等待结束时，通过 `/uav/llm_task_status` 返回 `SEARCH_RESULT`，结果可以为空。观察分支不会根据检测结果自动转为 `GOTO_NED`。查看结果时需区分目标未检出和系统未收到观测。
+
+`llm_client` 还会把 `SCAN`、`LOOK`、`CHECK`、`INVESTIGATE` 归一为 `SEARCH`。请在发给 bridge 的 JSON 中使用规范名称。
 
 ---
 
@@ -317,3 +329,4 @@ Affects `MOVE_REL`, `GOTO_NED`, and `ORBIT` related default speed behavior.
 5. `flight_enabled` gate in `move_velocity` ensures no PX4 signal until explicit TAKEOFF
 6. `FIND_AND_GOTO` with empty query → falls back to HOVER; timeout 20s → HOVER + SEARCH_FAILED
 7. Any non-FIND_AND_GOTO command received while searching cancels the active search immediately
+8. `SEARCH` action with empty query → falls back to HOVER

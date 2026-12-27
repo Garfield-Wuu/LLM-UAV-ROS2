@@ -126,6 +126,9 @@ def compile_intent(intent: Dict[str, Any], auto_takeoff_altitude: float = 6.0) -
         return {'action': 'HOVER', 'params': {}}, 'visual_goto_missing_query'
 
     if name == 'visual_search':
-        return {'action': 'HOVER', 'params': {}}, 'visual_search_no_motion_action'
+        query = intent.get('query')
+        if isinstance(query, str) and query.strip():
+            return {'action': 'SEARCH', 'params': {'query': query.strip()}}, 'visual_search'
+        return {'action': 'HOVER', 'params': {}}, 'visual_search_missing_query'
 
     return {'action': 'HOVER', 'params': {}}, 'unknown_or_unsupported_intent'

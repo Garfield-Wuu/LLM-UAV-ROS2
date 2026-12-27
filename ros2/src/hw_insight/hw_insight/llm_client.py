@@ -80,11 +80,14 @@ _OLLAMA_PRESETS = [
     ('deepseek-r1:7b',   'DeepSeek-R1，推理增强'),
 ]
 
+_DEFAULT_OLLAMA_HOST = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434').rstrip('/')
+_DEFAULT_OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen2.5-coder:7b')
+
 # ── Allowed action set (must match COMMAND_PROTOCOL.md v2.0) ─────────────────
 ALLOWED_ACTIONS = frozenset({
     'TAKEOFF', 'LAND', 'HOVER', 'MOVE_VELOCITY', 'MOVE_REL',
     'GOTO_NED', 'ORBIT', 'YAW_TO', 'RTL', 'EMERGENCY_STOP', 'SET_SPEED',
-    'FIND_AND_GOTO',
+    'FIND_AND_GOTO', 'SEARCH',
 })
 
 # Safety-critical actions are never blocked by altitude/speed validation
@@ -104,6 +107,7 @@ _ROLE_COLORS.update({
     'STATUS': _BLUE,
     'HELP':   _DIM,
     'LLM':    _DIM,
+    'FEEDBACK': _MAGENTA,
 })
 
 _ACTION_ALIASES: Dict[str, str] = {
@@ -159,13 +163,18 @@ _ACTION_ALIASES: Dict[str, str] = {
     'ESTOP':           'EMERGENCY_STOP',
     # FIND_AND_GOTO variants
     'FIND':            'FIND_AND_GOTO',
-    'SEARCH':          'FIND_AND_GOTO',
     'LOCATE':          'FIND_AND_GOTO',
     'FLY_TO_TARGET':   'FIND_AND_GOTO',
     'SEEK':            'FIND_AND_GOTO',
     'VISUAL_GOTO':     'FIND_AND_GOTO',
     'FIND_AND_FLY':    'FIND_AND_GOTO',
     'TRACK_AND_GOTO':  'FIND_AND_GOTO',
+    # SEARCH variants
+    'SEARCH':          'SEARCH',
+    'SCAN':            'SEARCH',
+    'LOOK':            'SEARCH',
+    'CHECK':           'SEARCH',
+    'INVESTIGATE':     'SEARCH',
 }
 
 # ── Parameter schema per action ───────────────────────────────────────────────
@@ -197,75 +206,87 @@ _PARAM_SCHEMA: Dict[str, list] = {
     'EMERGENCY_STOP': [],
     'SET_SPEED':     [('speed',     float, 0.1,  None, True)],
     'FIND_AND_GOTO': [('query',     str,   None, None, True)],
+    'SEARCH':        [('query',     str,   None, None, True)],
 }
 
-_SYSTEM_PROMPT_TEMPLATE = """\
-你是无人机任务指令转换器。你的唯一任务是把用户自然语言转换为可执行 JSON，
-不要输出解释、闲聊、Markdown 或代码块。
+_SYSTEM_PROMPT_TEMPLATE = """You are a UAV mission planner. Convert the user's natural language instruction
+into a JSON command for the autopilot. Output ONE JSON object only — no
+explanation, no markdown, no <think> reasoning blocks.
 
-━━━ 可用动作（只能使用这些 action）━━━
-TAKEOFF        起飞到指定高度: {{"action":"TAKEOFF","params":{{"altitude":6.0}}}}
-LAND           原地降落: {{"action":"LAND","params":{{}}}}
-HOVER          悬停: {{"action":"HOVER","params":{{"duration":5.0}}}}
-MOVE_REL       相对位移: {{"action":"MOVE_REL","params":{{"dx":5,"dy":0,"dz":0,"duration":2.5}}}}
-MOVE_VELOCITY  定时速度/相对转向: {{"action":"MOVE_VELOCITY","params":{{"vx":0,"vy":0,"vz":0,"yaw_rate":0.6,"duration":2.6}}}}
-GOTO_NED       飞到 NED 世界坐标: {{"action":"GOTO_NED","params":{{"x":10,"y":5,"altitude":6}}}}
-ORBIT          绕点飞行: {{"action":"ORBIT","params":{{"cx":0,"cy":0,"radius":5,"speed":2,"duration":30}}}}
-YAW_TO         转到绝对航向角: {{"action":"YAW_TO","params":{{"angle":90}}}}
-RTL            返航: {{"action":"RTL","params":{{}}}}
-EMERGENCY_STOP 紧急停止: {{"action":"EMERGENCY_STOP","params":{{}}}}
-SET_SPEED      设置速度: {{"action":"SET_SPEED","params":{{"speed":3.0}}}}
-FIND_AND_GOTO  视觉寻找并飞向目标: {{"action":"FIND_AND_GOTO","params":{{"query":"person"}}}}
+Output schema:
+- Single step: {{"action":"ACTION","params":{{...}}}}
+- Multi step:  {{"plan":[{{"action":"ACTION","params":{{...}}}}, ...]}}
+- If unsure / unsafe / params missing: {{"action":"HOVER","params":{{}}}}
 
-━━━ 动作选择规则 ━━━
-1. 用户说“飞到/靠近/前往/跟随/找到后过去 + 视觉目标”时，才使用 FIND_AND_GOTO。
-2. 用户只是问“有没有/看一下/前面有人吗/是什么”时，不要使用 FIND_AND_GOTO；
-   当前系统没有只看不飞的视觉查询动作，返回 HOVER。
-3. FIND_AND_GOTO 的 query 是给 YOLO 的英文短标签（1～2 个词，逗号分隔多标签）：
-   只用基础类别词（person/car）或「颜色,类别」如 red,car；禁止 wearing/clothes 等长短语。
-   例：“飞到人旁边” → query="person"；
-      “飞到红色汽车旁边” → query="red,car"；
-      “前往穿红色衣服的人” → query="red,person" 或 query="person"（不要 person wearing red clothes）。
-4. 用户说“前/后/左/右/上/下 + 距离”时，优先使用 MOVE_REL。
-5. 用户说“前进/后退/左移/右移/上升/下降 + 速度 + 时间”时，使用 MOVE_VELOCITY。
-6. 只有用户明确说“NED/world/坐标/航点/x=.../y=...”时，才使用 GOTO_NED。
-7. 只有用户明确说“绝对航向/朝向/heading/航向角=...”时，才使用 YAW_TO。
-8. 普通“左转/右转 N 度”是相对转向，使用 MOVE_VELOCITY 的 yaw_rate + duration。
+ACTIONS — name(parameters)
+  TAKEOFF(altitude=m,>0.5)        LAND()                     HOVER(duration=s,opt)
+  MOVE_REL(dx,dy,dz=m,duration=s) MOVE_VELOCITY(vx,vy,vz=m/s, yaw_rate=rad/s, duration=s)
+  GOTO_NED(x,y=m, altitude=m,>0)  ORBIT(cx,cy,radius,speed,duration)
+  YAW_TO(angle=deg, absolute)     RTL()                      EMERGENCY_STOP()
+  SET_SPEED(speed=m/s)            FIND_AND_GOTO(query=str)   SEARCH(query=str)
 
-━━━ 坐标和符号（严格遵守）━━━
-MOVE_REL / MOVE_VELOCITY 使用机体相对语义：
-  前进/向前: dx/vx 为正；后退/向后: dx/vx 为负。
-  右移/向右: dy/vy 为正；左移/向左: dy/vy 为负。
-  上升/向上: dz/vz 为负；下降/降低/向下: dz/vz 为正。
-  右转/顺时针: yaw_rate 为正；左转/逆时针: yaw_rate 为负。
-TAKEOFF 和 GOTO_NED 的 altitude 始终是正数高度，不能写负数。
-GOTO_NED 的 x/y 是 NED 世界坐标：x=北，y=东，与机头方向无关。
+COORDINATE CONVENTIONS
+  Body frame (MOVE_REL / MOVE_VELOCITY):
+    dx/vx: +forward / -backward
+    dy/vy: +right   / -left
+    dz/vz: +down    / -up        (because NED z-axis points DOWN)
+    yaw_rate: +clockwise (right turn) / -counter-clockwise
+  World frame (GOTO_NED): x=north, y=east, altitude=positive_up.
 
-━━━ 参数默认值 ━━━
-未给速度时，水平相对位移按约 2 m/s 估算 duration。
-未给速度时，垂直相对位移按约 1 m/s 估算 duration。
-未给悬停时长时，HOVER 可省略 duration 或使用 0。
-缺少必要参数、语义不明确或可能不安全时，返回 HOVER。
+SELECTION RULES
+- Distance only        -> MOVE_REL.   Speed + time -> MOVE_VELOCITY.
+- "turn N deg"         -> MOVE_VELOCITY with yaw_rate (NOT YAW_TO).
+- "absolute heading=N" -> YAW_TO.
+- Explicit x,y / NED   -> GOTO_NED.
+- "fly to / approach / follow + visual target"  -> FIND_AND_GOTO (will fly).
+- "is there / look / what / check / scan"       -> SEARCH (no flight).
+- "return / go home / 返航 / 回家 / 回到原点 / 回起飞点" -> RTL (NEVER GOTO_NED to (0,0)).
+- visual query: short label only, e.g. "person", "car", or "color,thing"
+  like "red,car". Never phrases like "wearing red clothes".
 
-━━━ 安全边界 ━━━
-最大飞行高度：{max_altitude} 米。
-最大速度：{max_speed} m/s。
-不要生成超过边界的高度、速度、位移或长时间动作。
-不确定用户意图时，选择 HOVER，而不是猜测。
+PLAN COMPOSITION (multi-step) — IMPORTANT
+- Compose a plan ONLY when the user asks for several actions in sequence.
+- If the UAV is on GROUND and the user wants any flight/observe action,
+  the plan MUST start with a TAKEOFF step at default {auto_alt} m.
+- Each step runs to completion before the next; the autopilot reports
+  back via telemetry, so do NOT add HOVER steps just to "wait".
+- Do not insert SET_SPEED unless the user explicitly asks for a speed.
 
-━━━ 当前无人机状态 ━━━
-武装: {arming_state}   飞行阶段: {flight_phase}
-{telemetry_block}
+SAFETY BOUNDS
+  Max altitude: {max_altitude} m   Max horizontal speed: {max_speed} m/s.
+  When the user request would breach these, choose the closest safe value.
 
-━━━ 输出格式（严格执行）━━━
-单步指令只输出一行 JSON：
-{{"action":"...","params":{{...}}}}
+CURRENT UAV STATE
+  Phase: {flight_phase}   Arming: {arming_state}
+  {telemetry_block}
 
-多步指令只输出 plan JSON，系统会按顺序执行：
-{{"plan":[{{"action":"...","params":{{...}}}},{{"action":"...","params":{{...}}}}]}}
+EXAMPLES
 
-无人机在地面(GROUND)且用户要求飞行时，plan 第一步必须是 TAKEOFF。
-禁止输出 JSON 以外的任何文字。"""
+User: take off to 5 meters
+JSON: {{"action":"TAKEOFF","params":{{"altitude":5.0}}}}
+
+User: fly forward 10 meters
+JSON: {{"action":"MOVE_REL","params":{{"dx":10,"dy":0,"dz":0,"duration":5.0}}}}
+
+User: is there a car in front
+JSON: {{"action":"SEARCH","params":{{"query":"car"}}}}
+
+User: 起飞然后看看前面有没有违停车辆
+(UAV on GROUND -> plan must begin with TAKEOFF; SEARCH=observe-only)
+JSON: {{"plan":[{{"action":"TAKEOFF","params":{{"altitude":{auto_alt}}}}},{{"action":"SEARCH","params":{{"query":"car"}}}}]}}
+
+User: take off and fly to that red car
+JSON: {{"plan":[{{"action":"TAKEOFF","params":{{"altitude":{auto_alt}}}}},{{"action":"FIND_AND_GOTO","params":{{"query":"red,car"}}}}]}}
+
+User: orbit the tower at 5 m radius for 20 seconds
+JSON: {{"action":"ORBIT","params":{{"cx":0,"cy":0,"radius":5,"speed":2,"duration":20}}}}
+
+User: 回到原点
+(returning to launch / home — always RTL, never a GOTO_NED to current/(0,0))
+JSON: {{"action":"RTL","params":{{}}}}
+
+Output ONLY the JSON. No text outside JSON."""
+
 
 
 class LLMClient(Node):
@@ -275,17 +296,12 @@ class LLMClient(Node):
         super().__init__('llm_client')
         cfg = config_override or {}
 
-        # Environment-based defaults (for remote Ollama gateways that expose
-        # Anthropic/OpenAI-compatible env contracts).
-        env_ollama_model = os.environ.get('ANTHROPIC_MODEL', 'llama3.2')
-        env_ollama_host = os.environ.get('ANTHROPIC_BASE_URL', 'http://localhost:11434')
-
         # ── ROS parameters ───────────────────────────────────────────────────
         self.declare_parameter('llm_provider',          'groq')
         self.declare_parameter('groq_model',            'llama-3.3-70b-versatile')
         self.declare_parameter('groq_api_key',          '')
-        self.declare_parameter('ollama_model',          env_ollama_model)
-        self.declare_parameter('ollama_host',           env_ollama_host)
+        self.declare_parameter('ollama_model',          _DEFAULT_OLLAMA_MODEL)
+        self.declare_parameter('ollama_host',           _DEFAULT_OLLAMA_HOST)
         self.declare_parameter('max_altitude_m',        30.0)
         self.declare_parameter('max_speed_ms',          3.0)
         self.declare_parameter('stdin_mode',            True)
@@ -353,16 +369,36 @@ class LLMClient(Node):
         # set when the round finishes; stdin_loop waits on it before next input.
         self._round_done       = threading.Event()
         self._round_done.set()
+        # /stop /abort /cancel 触发：终止 _wait_move_done / _execute_plan 内的轮询，
+        # 让用户随时能从一个超长任务里跳出来。每次新一轮开始时清零。
+        self._abort_event      = threading.Event()
         self._last_prompt_state: str = ''  # tracks last rendered flight_phase|arm
 
         # ── ROS pub/sub ───────────────────────────────────────────────────────
         self._cmd_pub = self.create_publisher(String, '/uav/user_command', 10)
+        self._llm_info_pub    = self.create_publisher(String, '/uav/llm_info', 10)
+        # 用户面向的中文任务反馈（TTS / WebUI 可订阅）
+        self._feedback_pub    = self.create_publisher(String, '/uav/llm_feedback', 10)
+        # WebUI 决策链透明化
+        self._webui_raw_pub   = self.create_publisher(String, '/uav/llm_raw_plan', 10)
+        self._webui_guard_pub = self.create_publisher(String, '/uav/guardrail_log', 10)
+        self._webui_valid_pub = self.create_publisher(String, '/uav/validated_plan', 10)
+        # 实验：每次 LLM 调用后广播 token 用量与时延，供 scenario_runner 累计
+        self._token_usage_pub = self.create_publisher(String, '/uav/llm_token_usage', 10)
         self.create_subscription(
             String, '/uav/llm_task_status', self._on_status, 10,
         )
         self.create_subscription(
             String, '/uav/nl_input', self._on_nl_input, 10,
         )
+        # 实验：runner 在发指令前先发一个 request_tag（如 "ep03-step02"），
+        # 该 tag 消费一次后清空；未提供 tag 时自动生成 "auto-{epoch_ms}"。
+        self.create_subscription(
+            String, '/uav/llm_request_tag', self._on_request_tag, 10,
+        )
+        self._pending_request_tag: Optional[str] = None
+        # 每 5s 广播一次 LLM 后端信息，供 WebUI TopBar / HealthPanel 显示
+        self.create_timer(5.0, self._publish_llm_info)
 
         # ── Cold-start warm-up flag (Ollama only) ────────────────────────────
         # Ollama 大模型首次推理（冷启动）远比后续慢，先发一条 ping 请求预热；
@@ -385,6 +421,11 @@ class LLMClient(Node):
                 threading.Thread(
                     target=self._delayed_stdin_start, daemon=True,
                 ).start()
+        else:
+            # 非交互模式（programmatic via /uav/nl_input）：
+            # ollama 也得跑预热把 _warmup_done 翻成 True，否则 _drain_queue 永远丢消息。
+            if self._provider == 'ollama':
+                threading.Thread(target=self._warmup_ollama, daemon=True).start()
 
         provider_info = (
             f'Groq / {self._groq_model}' if self._provider == 'groq'
@@ -396,8 +437,8 @@ class LLMClient(Node):
         )
         if self._provider == 'ollama':
             self.get_logger().info(
-                f'Ollama defaults env: ANTHROPIC_BASE_URL={env_ollama_host}, '
-                f'ANTHROPIC_MODEL={env_ollama_model}'
+                f'Ollama defaults: host={_DEFAULT_OLLAMA_HOST}, '
+                f'model={_DEFAULT_OLLAMA_MODEL}'
             )
         if self._provider == 'groq' and not self._groq_api_key:
             self.get_logger().warn(
@@ -451,9 +492,9 @@ class LLMClient(Node):
         with self._print_lock:
             sys.stdout.write(f'\r\033[K{line}\n')
             sys.stdout.flush()
-            # Redraw prompt only when stdin is interactive and we're between rounds
-            if (self._stdin_mode and self._interactive
-                    and self._warmup_done and self._round_done.is_set()):
+            # 提示符在 stdin_loop 里始终是激活的（即便 round 进行中用户也能输
+            # /stop /status 等本地命令），所以日志输出后总是 redraw。
+            if self._stdin_mode and self._interactive and self._warmup_done:
                 self._redraw_prompt()
 
     def _delayed_stdin_start(self) -> None:
@@ -468,6 +509,7 @@ class LLMClient(Node):
             f'        自然语言指令直接输入后回车发送',
             f'        /help | /?        显示本帮助',
             f'        /status | /st     当前飞控状态摘要',
+            f'        /stop | /abort    立刻悬停并打断当前任务',
             f'        /clear            清屏',
             f'        /quit | /exit     退出',
             f'        !<指令>           前缀 ! 可绕过离线安全门（如: !RTL）',
@@ -489,12 +531,15 @@ class LLMClient(Node):
         if tele:
             pos = tele.get('position') or {}
             vel = tele.get('velocity') or {}
+            px = float(pos.get('x') or 0.0)
+            py = float(pos.get('y') or 0.0)
             alt = round(-float(pos.get('z', 0)), 1)
             cmd = tele.get('command', 'IDLE')
             hdg = tele.get('heading_deg', 0)
             detail = (
-                f'高度={alt}m  vx={vel.get("vx",0):.1f}'
-                f'  vy={vel.get("vy",0):.1f}  航向={hdg:.0f}°  指令={cmd}'
+                f'NED x={px:.2f} y={py:.2f}  高度={alt}m'
+                f'  vx={vel.get("vx",0):.1f} vy={vel.get("vy",0):.1f}'
+                f'  航向={hdg:.0f}°  指令={cmd}'
             )
         else:
             detail = '（尚未收到遥测）'
@@ -504,12 +549,15 @@ class LLMClient(Node):
     # ── ROS subscriptions ─────────────────────────────────────────────────────
 
     def _on_status(self, msg: String) -> None:
-        """Track TELEMETRY for LLM context."""
+        """Track TELEMETRY for LLM context; relay non-TELEMETRY events as feedback."""
         try:
             d = json.loads(msg.data)
         except json.JSONDecodeError:
             return
-        if d.get('status') != 'TELEMETRY':
+        status = d.get('status', '')
+        if status != 'TELEMETRY':
+            # Forward task-progress events to the Chinese feedback channel
+            self._dispatch_event_feedback(d)
             return
         self._latest_telemetry = d
         self._last_telemetry_time = time.time()
@@ -532,14 +580,109 @@ class LLMClient(Node):
         else:
             self._flight_phase = 'MOVING'
 
+        # Detect TAKEOFF→HOVER transition for "起飞稳定" feedback
+        prev_cmd = getattr(self, '_prev_cmd_label', None)
+        if prev_cmd == 'TAKEOFF' and cmd in ('HOVER', 'IDLE'):
+            self._emit_feedback(f'已起飞至 {alt_m:.1f}m 并稳定')
+        self._prev_cmd_label = cmd
+
         # Refresh the input prompt when flight-phase / arming state changes
         new_state = f'{self._flight_phase}|{self._arming_state}'
         if new_state != self._last_prompt_state:
             self._last_prompt_state = new_state
-            if (self._stdin_mode and self._interactive
-                    and self._warmup_done and self._round_done.is_set()):
+            if self._stdin_mode and self._interactive and self._warmup_done:
                 with self._print_lock:
                     self._redraw_prompt()
+
+    # ── Chinese task feedback ────────────────────────────────────────────────
+
+    def _emit_feedback(self, text: str) -> None:
+        """Print Chinese feedback to TUI and publish on /uav/llm_feedback."""
+        if not text:
+            return
+        # Deduplicate consecutive identical messages within 1.5s
+        now = time.time()
+        last = getattr(self, '_last_feedback', ('', 0.0))
+        if text == last[0] and now - last[1] < 1.5:
+            return
+        self._last_feedback = (text, now)
+        self._tui_print('FEEDBACK', text, color=_MAGENTA)
+        if hasattr(self, '_feedback_pub'):
+            msg = String()
+            msg.data = text
+            self._feedback_pub.publish(msg)
+
+    def _dispatch_event_feedback(self, evt: Dict[str, Any]) -> None:
+        """Map non-TELEMETRY status events to Chinese feedback strings."""
+        status = str(evt.get('status', ''))
+        # text_command_bridge.publish_status 把 extra 平铺到顶层 payload
+        # （与 status/command 平级），而早期版本期望 evt['info'] 子字典。
+        # 同时兼容两种结构：先取 evt['info']，缺失则用整个 evt。
+        info_sub = evt.get('info')
+        info: Dict[str, Any] = info_sub if isinstance(info_sub, dict) else evt
+        target = str(evt.get('target') or evt.get('command') or '')
+
+        if status == 'SEARCH_RESULT':
+            # SEARCH (observe-only) primitive completed
+            query = str(info.get('query', '') or '目标')
+            count = int(info.get('count', 0) or 0)
+            findings = info.get('findings') or []
+            if count == 0:
+                self._emit_feedback(f'搜索完成，未发现 {query}')
+            elif count == 1 and findings:
+                f0 = findings[0]
+                label = f0.get('label', query)
+                score = float(f0.get('score', 0.0))
+                self._emit_feedback(f'已找到 1 个 {label}（置信度 {score:.2f}）')
+            else:
+                # Group by label
+                by_label: Dict[str, int] = {}
+                for f in findings:
+                    lbl = str(f.get('label', query))
+                    by_label[lbl] = by_label.get(lbl, 0) + 1
+                summary = '、'.join(f'{n} 个 {lbl}' for lbl, n in by_label.items())
+                self._emit_feedback(f'已找到 {summary}')
+            return
+
+        if status == 'SEARCH_FOUND':
+            query = str(info.get('query', '') or '目标')
+            label = str(info.get('label', query))
+            score = float(info.get('score', 0.0))
+            depth = float(info.get('depth_m', 0.0))
+            self._emit_feedback(
+                f'已发现目标 {label}（置信度 {score:.2f}，距离 {depth:.1f}m），正在前往'
+            )
+            return
+
+        if status == 'SEARCH_FAILED':
+            query = str(info.get('query', '') or '目标')
+            reason = str(info.get('reason', ''))
+            if reason == 'timeout':
+                self._emit_feedback(f'搜索超时，未发现 {query}')
+            return
+
+        if status == 'TELEMETRY' and target == 'GOTO_NED_ARRIVED':
+            x = float(info.get('x', 0.0))
+            y = float(info.get('y', 0.0))
+            self._emit_feedback(f'已抵达目标位置（北 {x:.1f}m，东 {y:.1f}m）')
+            return
+
+        if status == 'MAPPED':
+            action = str(info.get('action', '') or target)
+            if action == 'TAKEOFF':
+                alt = info.get('altitude') or info.get('target_altitude_m') or self._auto_alt
+                try:
+                    alt = float(alt)
+                except (TypeError, ValueError):
+                    alt = self._auto_alt
+                self._emit_feedback(f'已收到起飞指令，目标高度 {alt:.1f}m')
+            elif action == 'LAND':
+                self._emit_feedback('已收到降落指令')
+            elif action == 'RTL':
+                self._emit_feedback('已收到返航指令')
+            elif action == 'EMERGENCY_STOP':
+                self._emit_feedback('紧急停止已触发')
+            return
 
     def _on_nl_input(self, msg: String) -> None:
         """Accept NL text from ROS topic (programmatic / remote control)."""
@@ -550,14 +693,19 @@ class LLMClient(Node):
     # ── stdin reader (daemon thread) ─────────────────────────────────────────
 
     def _stdin_loop(self) -> None:
-        """Interactive input loop with single-round gating and local commands."""
+        """Interactive input loop with single-round gating and local commands.
+
+        关键设计：**不再** 在 input() 前 _round_done.wait()。提示符始终可用，
+        让用户能随时打 /status / /stop / /abort 这类本地命令——尤其是飞行中
+        被一条慢任务卡住时，必须能立刻打断。
+
+        非本地输入（自然语言 / JSON）才走 round-gating：上一回合没结束就
+        拒收并提示"当前任务执行中，可用 /stop 打断"。
+        """
         if self._interactive:
             self._configure_readline()
 
         while True:
-            # Wait for the current round to finish before showing next prompt
-            self._round_done.wait()
-
             try:
                 if self._interactive:
                     line = input(self._user_prompt_str())
@@ -575,7 +723,7 @@ class LLMClient(Node):
             if not text:
                 continue
 
-            # ── Local commands ────────────────────────────────────────────────
+            # ── Local commands (always available, even mid-flight) ────────────
             low = text.lower()
             if low in ('/quit', '/exit', 'quit', 'exit'):
                 rclpy.shutdown()
@@ -590,10 +738,44 @@ class LLMClient(Node):
             if low in ('/status', '/st'):
                 self._print_status()
                 continue
+            if low in ('/stop', '/abort', '/cancel', '/halt'):
+                self._abort_current_round()
+                continue
+
+            # ── Non-local input: gate on round_done ───────────────────────────
+            if not self._round_done.is_set():
+                self._tui_print(
+                    'BUSY',
+                    '当前任务执行中，已忽略此输入。可用 /stop 打断当前任务',
+                    color=_YELLOW,
+                )
+                continue
 
             # ── Gate: block until this round is done ──────────────────────────
+            self._abort_event.clear()
             self._round_done.clear()
             self._input_q.put(text)
+
+    def _abort_current_round(self) -> None:
+        """User-initiated abort: stop the drone and break wait loops.
+
+        - 立刻发 HOVER 让飞控停下（清 goto_target 等）
+        - 置位 _abort_event，让 _wait_move_done / _wait_takeoff_settled /
+          _execute_plan 的轮询循环立即返回
+        - _round_done 由各 wait 循环的 finally 链路 set；这里不直接 set，
+          避免与还在执行的 plan 线程产生竞态
+        """
+        if self._round_done.is_set() and not self._llm_busy:
+            self._tui_print('STOP', '当前无任务，已发送 HOVER 作为安全停车',
+                            color=_YELLOW)
+            self._publish_cmd({'action': 'HOVER', 'params': {}})
+            return
+        self._tui_print('STOP', '⏹ 用户请求停止 — 正在打断当前任务并悬停',
+                        color=_YELLOW)
+        # 抢占式 HOVER（绕过 publish 链：不论后台 plan 在哪一步都立刻生效）
+        self._publish_cmd({'action': 'HOVER', 'params': {}})
+        self._emit_feedback('已收到停止指令，正在悬停')
+        self._abort_event.set()
 
     # ── System online detection ───────────────────────────────────────────────
 
@@ -653,7 +835,7 @@ class LLMClient(Node):
         print(f'  {_DIM}{ts}{_RST}  系统状态: {online_str}')
         print(f'  {planner_str}')
         print(f'  输入自然语言指令后按回车发送  |  Ctrl+C 退出')
-        print(f'  本地命令: /help  /status  /clear  /quit  |  前缀 ! 绕过安全门')
+        print(f'  本地命令: /help  /status  /stop  /clear  /quit  |  前缀 ! 绕过安全门')
         print(f'  远程话题: ros2 topic pub /uav/nl_input std_msgs/msg/String ...')
         print(f'{_CYAN}{"─"*62}{_RST}')
         if hasattr(self, '_welcome_timer'):
@@ -791,6 +973,14 @@ class LLMClient(Node):
                 self._input_q.put(json.dumps(direct_cmd, ensure_ascii=False))
                 direct_cmd = {'action': 'TAKEOFF', 'params': {'altitude': self._auto_alt}}
             self._tui_print('RULE', f'{_BOLD}{direct_cmd["action"]:<16s}{_RST} {direct_cmd["params"]}')
+            # 位移指令走 plan 路径以复用 _wait_move_done 的闭环校验：
+            # 发指令后阻塞到位/稳定/超时，并把"实际 vs 期望"反馈给用户。
+            # 其他指令(TAKEOFF/LAND/YAW_TO/HOVER 等)保持 fire-and-forget。
+            if direct_cmd.get('action') in ('MOVE_REL', 'MOVE_VELOCITY'):
+                self._llm_busy = True
+                self._round_done.clear()
+                self._executor.submit(self._execute_plan_and_signal, [direct_cmd])
+                return
             self._publish_cmd(direct_cmd)
             self._round_done.set()
             return
@@ -823,8 +1013,9 @@ class LLMClient(Node):
                 self.get_logger().info(f'[PROMPT SYS]\n{system}')
                 self.get_logger().info(f'[PROMPT USR] {user}')
 
-            raw = self._call_llm(system, user)
+            raw, usage = self._call_llm(system, user)
             elapsed = time.time() - llm_start
+            self._publish_token_usage(text, usage, elapsed)
 
             # Update "推理中" line with elapsed time
             self._tui_print('LLM', f'推理完成  {elapsed:.1f}s')
@@ -836,6 +1027,9 @@ class LLMClient(Node):
 
             if self._verbose:
                 self.get_logger().info(f'[LLM RAW] {raw}')
+
+            # ── WebUI: 发布原始 LLM 输出 ─────────────────────────────────
+            self._publish_webui_raw(raw)
 
             # Try plan format first, then single command
             plan = self._extract_plan(raw)
@@ -867,8 +1061,9 @@ class LLMClient(Node):
             self.get_logger().info(f'[INTENT PROMPT SYS]\n{system}')
             self.get_logger().info(f'[INTENT PROMPT USR] {user}')
 
-        raw = self._call_llm(system, user)
+        raw, usage = self._call_llm(system, user)
         elapsed = time.time() - llm_start
+        self._publish_token_usage(text, usage, elapsed)
         self._tui_print('LLM', f'意图解析完成  {elapsed:.1f}s')
 
         raw, think = self._extract_think(raw)
@@ -876,6 +1071,9 @@ class LLMClient(Node):
             self._log_think(text, think)
         if self._verbose:
             self.get_logger().info(f'[INTENT RAW] {raw}')
+
+        # ── WebUI: 发布意图原始输出 ───────────────────────────────────────
+        self._publish_webui_raw(raw)
 
         obj = self._extract_json_robust(raw)
         if obj is None:
@@ -887,6 +1085,7 @@ class LLMClient(Node):
         guarded, guard_reasons = guard_intent(text, intent)
         for reason in guard_reasons:
             self.get_logger().warn(f'[INTENT GUARD] {reason}')
+            self._publish_webui_guardrail(reason)  # WebUI: 每条拦截原因发布
 
         cmd, compile_reason = compile_intent(guarded, self._auto_alt)
         cmd, safety_warnings = validate_command(
@@ -919,20 +1118,18 @@ class LLMClient(Node):
             vel = tele.get('velocity') or {}
             alt_m = round(-float(pos.get('z', 0)), 1)
             tele_block = (
-                f'  位置(NED): x={float(pos.get("x") or 0):.1f}m  '
-                f'y={float(pos.get("y") or 0):.1f}m  高度={alt_m}m\n'
-                f'  速度: vx={float(vel.get("vx") or 0):.1f}  '
-                f'vy={float(vel.get("vy") or 0):.1f}  '
-                f'vz={float(vel.get("vz") or 0):.1f} m/s\n'
-                f'  航向: {float(tele.get("heading_deg") or 0):.0f}°   '
-                f'当前指令: {tele.get("command", "IDLE")}'
+                f'alt={alt_m}m '
+                f'x={float(pos.get("x") or 0):.1f} y={float(pos.get("y") or 0):.1f} '
+                f'hdg={float(tele.get("heading_deg") or 0):.0f}deg '
+                f'cmd={tele.get("command", "IDLE")}'
             )
         else:
-            tele_block = '  （尚未收到遥测 — 请先启动飞控链路）'
+            tele_block = 'no telemetry'
 
         system = _SYSTEM_PROMPT_TEMPLATE.format(
             max_altitude=self._max_alt,
             max_speed=self._max_spd,
+            auto_alt=self._auto_alt,
             arming_state=self._arming_state,
             flight_phase=self._flight_phase,
             telemetry_block=tele_block,
@@ -966,12 +1163,18 @@ class LLMClient(Node):
 
     # ── LLM provider calls ────────────────────────────────────────────────────
 
-    def _call_llm(self, system: str, user: str) -> str:
+    def _call_llm(self, system: str, user: str) -> Tuple[str, Dict[str, Any]]:
+        """Returns (raw_text, usage_dict).
+
+        usage_dict keys: provider, model, prompt_tokens, completion_tokens,
+        total_tokens.  Missing fields are set to 0 so downstream summation is
+        safe when an upstream API does not return token counts.
+        """
         if self._provider == 'groq':
             return self._call_groq(system, user)
         return self._call_ollama(system, user)
 
-    def _call_groq(self, system: str, user: str) -> str:
+    def _call_groq(self, system: str, user: str) -> Tuple[str, Dict[str, Any]]:
         if not self._groq_api_key:
             raise RuntimeError(
                 'GROQ_API_KEY 未设置。请 export GROQ_API_KEY=<key> 或'
@@ -1001,9 +1204,22 @@ class LLMClient(Node):
         )
         with urllib.request.urlopen(req, timeout=int(self._timeout)) as resp:
             body = json.loads(resp.read())
-        return body['choices'][0]['message']['content'].strip()
+        text = body['choices'][0]['message']['content'].strip()
+        usage = body.get('usage') or {}
+        usage_dict = {
+            'provider': 'groq',
+            'model': self._groq_model,
+            'prompt_tokens': int(usage.get('prompt_tokens', 0) or 0),
+            'completion_tokens': int(usage.get('completion_tokens', 0) or 0),
+            'total_tokens': int(usage.get('total_tokens', 0) or 0),
+        }
+        if usage_dict['total_tokens'] == 0:
+            usage_dict['total_tokens'] = (
+                usage_dict['prompt_tokens'] + usage_dict['completion_tokens']
+            )
+        return text, usage_dict
 
-    def _call_ollama(self, system: str, user: str) -> str:
+    def _call_ollama(self, system: str, user: str) -> Tuple[str, Dict[str, Any]]:
         payload = json.dumps({
             'model': self._ollama_model,
             'messages': [
@@ -1025,7 +1241,18 @@ class LLMClient(Node):
         )
         with urllib.request.urlopen(req, timeout=int(self._timeout)) as resp:
             body = json.loads(resp.read())
-        return body['message']['content'].strip()
+        text = body['message']['content'].strip()
+        # Ollama /api/chat returns prompt_eval_count + eval_count at top level.
+        prompt_t = int(body.get('prompt_eval_count', 0) or 0)
+        completion_t = int(body.get('eval_count', 0) or 0)
+        usage_dict = {
+            'provider': 'ollama',
+            'model': self._ollama_model,
+            'prompt_tokens': prompt_t,
+            'completion_tokens': completion_t,
+            'total_tokens': prompt_t + completion_t,
+        }
+        return text, usage_dict
 
     # ── Robust JSON extraction ────────────────────────────────────────────────
 
@@ -1334,14 +1561,46 @@ class LLMClient(Node):
 
         These commands are safety-critical and have stable semantics, so they
         should not depend on LLM interpretation or prompt examples.
+
+        Multi-step instructions (containing "然后/接着/再/and then" etc.) are
+        delegated to the LLM so the rule layer never silently drops steps.
         """
+        # ── Multi-step gate: defer composite instructions to the LLM ──────────
+        # Strict markers: presence guarantees a multi-step intent.
+        strong_markers = (
+            '然后', '接着', '之后', '同时', '并且',
+            '依次', '逐个', '逐一',
+            '完成后', '完毕后', '完成之后', '到达后',
+            '检查点', '航点', 'waypoint', 'checkpoint',
+            'then', 'after that', 'and then',
+        )
+        # Weak markers: only count when they appear *between* fragments,
+        # not when they're a sentence-initial modifier (e.g. "再悬停3秒",
+        # "并向前飞5米"). We require them to NOT be in the first 4 chars
+        # of the trimmed text.
+        weak_markers = ('再', '并', ' and ')
+        lt = user_text.strip().lower()
+        for m in strong_markers:
+            if m in lt:
+                return None  # let LLM handle multi-step plan
+        for m in weak_markers:
+            idx = lt.find(m)
+            if idx > 4:  # appears mid-sentence -> compound
+                return None
+        # English "and " at the very start (e.g. "and now land") is also a
+        # compound connector to the previous instruction context — accept it.
+        if lt.startswith('and '):
+            return None
+
         text = ''.join(user_text.lower().split())
         if not text:
             return None
 
         if self._has_any(text, ('紧急停止', '急停', '刹停', '停机', 'emergencystop', 'estop')):
             return {'action': 'EMERGENCY_STOP', 'params': {}}
-        if self._has_any(text, ('返航', '回家', 'rtl', 'returnhome')):
+        if self._has_any(text, ('返航', '回家', '回到原点', '回原点', '回到起飞点',
+                                '返回原点', '返回起飞点', '返回出发点',
+                                'rtl', 'returnhome', 'gohome')):
             return {'action': 'RTL', 'params': {}}
         if self._has_any(text, ('降落', '着陆', '落地', 'land')):
             return {'action': 'LAND', 'params': {}}
@@ -1500,22 +1759,32 @@ class LLMClient(Node):
         still maps "右转90度" to YAW_TO, convert it to a timed yaw-rate command
         so operator language remains relative to the current heading. Likewise,
         vertical relative distance requests must keep NED sign conventions.
+
+        Visual primitives (SEARCH / FIND_AND_GOTO) and other non-motion
+        commands are left untouched — overrides only fire when the LLM
+        actually picked a wrong motion primitive.
         """
+        # Skip overrides for non-motion / visual / safety primitives.
+        action = str(cmd.get('action', '')).upper()
+        non_motion = {'SEARCH', 'FIND_AND_GOTO', 'TAKEOFF', 'LAND', 'HOVER',
+                      'RTL', 'EMERGENCY_STOP', 'SET_SPEED'}
+        if action in non_motion:
+            return cmd
+
         horizontal_move = self._relative_horizontal_move(user_text)
-        if horizontal_move is not None:
+        if horizontal_move is not None and action != 'MOVE_REL':
             self.get_logger().info(
                 f'相对平移兜底：{cmd} -> {horizontal_move}（user="{user_text}"）'
             )
             return horizontal_move
 
         vertical_move = self._relative_vertical_move(user_text)
-        if vertical_move is not None:
+        if vertical_move is not None and action != 'MOVE_REL':
             self.get_logger().info(
                 f'相对高度兜底：{cmd} -> {vertical_move}（user="{user_text}"）'
             )
             return vertical_move
 
-        action = str(cmd.get('action', '')).upper()
         if action != 'YAW_TO':
             return cmd
 
@@ -1545,6 +1814,70 @@ class LLMClient(Node):
 
     # ── Publish ───────────────────────────────────────────────────────────────
 
+    # ── WebUI 决策链透明化辅助方法 ────────────────────────────────────────────
+
+    def _publish_webui_raw(self, raw: str) -> None:
+        """向 /uav/llm_raw_plan 发布 LLM 原始输出（WebUI RAW PLAN Tab）。"""
+        msg = String()
+        msg.data = raw
+        self._webui_raw_pub.publish(msg)
+
+    def _on_request_tag(self, msg: String) -> None:
+        """实验：runner 在发指令前先发 tag，下次 LLM 调用消费一次。"""
+        tag = (msg.data or '').strip()
+        self._pending_request_tag = tag if tag else None
+
+    def _publish_token_usage(
+        self,
+        user_text: str,
+        usage: Dict[str, Any],
+        elapsed_sec: float,
+    ) -> None:
+        """实验：发布单次 LLM 调用的 token 用量与时延，供 scenario_runner 累计。
+
+        消费 _pending_request_tag（runner 在每条指令前预先发布的标识）；缺省
+        时回落 'auto-{epoch_ms}'，保证每条记录都能溯源到具体调用。
+        """
+        tag = self._pending_request_tag or f'auto-{int(time.time() * 1000)}'
+        self._pending_request_tag = None
+        record = {
+            'ts': time.time(),
+            'request_id': tag,
+            'provider': usage.get('provider', self._provider),
+            'model': usage.get('model', ''),
+            'prompt_tokens': int(usage.get('prompt_tokens', 0) or 0),
+            'completion_tokens': int(usage.get('completion_tokens', 0) or 0),
+            'total_tokens': int(usage.get('total_tokens', 0) or 0),
+            'elapsed_ms': round(float(elapsed_sec) * 1000.0, 1),
+            'user_text': (user_text or '')[:200],
+        }
+        m = String()
+        m.data = json.dumps(record, ensure_ascii=False)
+        self._token_usage_pub.publish(m)
+
+    def _publish_webui_guardrail(self, reason: str) -> None:
+        """向 /uav/guardrail_log 发布安全拦截原因（WebUI GUARDRAIL Tab）。"""
+        msg = String()
+        msg.data = reason
+        self._webui_guard_pub.publish(msg)
+
+    def _publish_llm_info(self) -> None:
+        """5Hz 广播 LLM 后端信息，供 WebUI TopBar / SystemHealth 显示。"""
+        if self._provider == 'groq':
+            model_short = self._groq_model
+            backend = 'Groq'
+        else:
+            model_short = self._ollama_model
+            backend = 'Ollama'
+        info = json.dumps({
+            'provider': backend,
+            'model': model_short,
+            'status': 'online',
+        }, ensure_ascii=False)
+        msg = String()
+        msg.data = info
+        self._llm_info_pub.publish(msg)
+
     def _publish_cmd(self, cmd: Dict[str, Any]) -> None:
         action = cmd.get('action', '?')
         params = cmd.get('params', {})
@@ -1552,7 +1885,12 @@ class LLMClient(Node):
         if not self._system_online() and action not in SAFETY_PASS_ACTIONS:
             self._tui_print('SAFE', f'⚠ 安全门拦截：系统离线，{action} 未发送', color=_YELLOW)
             self.get_logger().warn(f'Blocked offline command: {action}')
+            self._publish_webui_guardrail(f'系统离线，{action} 被拦截')
             return
+        # WebUI: 发布通过验证的命令（VALIDATED PLAN Tab）
+        vp_msg = String()
+        vp_msg.data = json.dumps(cmd, ensure_ascii=False)
+        self._webui_valid_pub.publish(vp_msg)
         msg = String()
         msg.data = json.dumps(cmd, ensure_ascii=False)
         self._cmd_pub.publish(msg)
@@ -1561,22 +1899,319 @@ class LLMClient(Node):
 
     # ── Sequential plan execution ─────────────────────────────────────────────
 
+    # ── Closed-loop completion check for MOVE_REL / MOVE_VELOCITY ────────────
+
+    # 完成检测阈值（NED 米 / m·s⁻¹ / 秒）
+    _POS_REACHED_TOL   = 0.6
+    _SPEED_SETTLED     = 0.15
+    _SETTLE_HOLD_SEC   = 0.6
+    _MIN_TIMEOUT_SEC   = 8.0
+    _TIMEOUT_FACTOR    = 2.5
+    _TIMEOUT_PAD_SEC   = 3.0
+
+    def _wait_takeoff_settled(self, timeout: float = 25.0) -> bool:
+        """Block until TAKEOFF settles or timeout. Returns True if settled.
+
+        识别两条收敛信号（任一满足即可）：
+          A) flight_phase 离开 TAKEOFF（bridge 端正常会清 takeoff_target_z_ned）
+          B) 高度持续 _SETTLE_HOLD_SEC 进入容差（兜底：万一 bridge 不清状态）
+          C) _abort_event 置位（用户 /stop）→ 提前返回 False
+        """
+        deadline = time.time() + timeout
+        target_alt: Optional[float] = None
+        alt_settled_since: Optional[float] = None
+
+        while time.time() < deadline:
+            if self._abort_event.is_set():
+                return False
+            # A) phase 切换 → 直接通过
+            if self._flight_phase != 'TAKEOFF':
+                time.sleep(0.4)
+                return True
+
+            tele = self._latest_telemetry or {}
+            # 第一帧拿目标高度（bridge 在 publish_telemetry_status 里平铺）
+            if target_alt is None:
+                tz = tele.get('target_z_ned')
+                if tz is not None:
+                    try:
+                        target_alt = -float(tz)
+                    except (TypeError, ValueError):
+                        target_alt = None
+
+            # B) 高度容差 + 持续判据
+            pos = tele.get('position') or {}
+            try:
+                cur_alt = -float(pos.get('z', 0.0))
+            except (TypeError, ValueError):
+                cur_alt = None
+            if target_alt is not None and cur_alt is not None:
+                if abs(cur_alt - target_alt) <= 0.5:
+                    if alt_settled_since is None:
+                        alt_settled_since = time.time()
+                    elif time.time() - alt_settled_since >= self._SETTLE_HOLD_SEC:
+                        self._tui_print(
+                            'PLAN',
+                            f'起飞高度收敛 ({cur_alt:.1f}/{target_alt:.1f}m)，'
+                            f'但飞控仍报 TAKEOFF — 视为已完成',
+                            color=_YELLOW,
+                        )
+                        return True
+                else:
+                    alt_settled_since = None
+
+            time.sleep(0.2)
+
+        self._tui_print(
+            'PLAN', f'等待起飞超时（{timeout:.0f}s），仍按计划继续',
+            color=_YELLOW,
+        )
+        return False
+
+    def _read_ned_pose(self) -> Optional[Tuple[float, float, float, float]]:
+        """Snapshot (x, y, z, heading_rad) from latest TELEMETRY; None if missing."""
+        tele = self._latest_telemetry
+        if not tele:
+            return None
+        pos = tele.get('position') or {}
+        if pos.get('x') is None or pos.get('y') is None:
+            return None
+        try:
+            x = float(pos['x']); y = float(pos['y']); z = float(pos.get('z', 0.0))
+            hdg_deg = float(tele.get('heading_deg') or 0.0)
+        except (TypeError, ValueError):
+            return None
+        return x, y, z, math.radians(hdg_deg)
+
+    def _wait_move_done(self, action: str, params: Dict[str, Any],
+                        duration: float) -> None:
+        """Closed-loop wait for MOVE_REL / MOVE_VELOCITY.
+
+        Strategy:
+          1. Snapshot pose at dispatch.
+          2. Compute target NED point (only meaningful for MOVE_REL where the
+             user gave displacement; MOVE_VELOCITY has no fixed target so we
+             rely on the settle path).
+          3. Poll telemetry; finish on reached / settled / timeout.
+          4. Emit Chinese feedback summarizing actual vs requested displacement.
+        """
+        start = self._read_ned_pose()
+        if start is None:
+            # 没有遥测：退化为纯时间等待（与旧逻辑一致）
+            self.get_logger().warn(
+                f'[CLOSED-LOOP] {action} 启动时无遥测，退化为时间等待 {duration:.1f}s'
+            )
+            time.sleep(max(duration + 1.2, 1.5))
+            return
+        x0, y0, z0, hdg0 = start
+
+        # 目标点：仅 MOVE_REL（机体系位移→NED）有意义
+        target_xyz: Optional[Tuple[float, float, float]] = None
+        dx_req = dy_req = dz_req = 0.0
+        if action == 'MOVE_REL':
+            try:
+                dx_req = float(params.get('dx', 0.0))
+                dy_req = float(params.get('dy', 0.0))
+                dz_req = float(params.get('dz', 0.0))
+            except (TypeError, ValueError):
+                dx_req = dy_req = dz_req = 0.0
+            cos_h, sin_h = math.cos(hdg0), math.sin(hdg0)
+            tx = x0 + cos_h * dx_req - sin_h * dy_req
+            ty = y0 + sin_h * dx_req + cos_h * dy_req
+            tz = z0 + dz_req  # body dz 与 NED z 同向（正=下）
+            target_xyz = (tx, ty, tz)
+            self.get_logger().info(
+                f'[CLOSED-LOOP] MOVE_REL 目标 NED ({tx:.2f},{ty:.2f},{tz:.2f}) '
+                f'起点 ({x0:.2f},{y0:.2f},{z0:.2f}) '
+                f'请求位移 dx={dx_req:.2f} dy={dy_req:.2f} dz={dz_req:.2f}'
+            )
+
+        timeout = max(duration * self._TIMEOUT_FACTOR + self._TIMEOUT_PAD_SEC,
+                      self._MIN_TIMEOUT_SEC)
+        deadline = time.time() + timeout
+
+        # 先让飞控登记新指令，避免误判旧的 IDLE 状态
+        time.sleep(0.4)
+
+        settled_since: Optional[float] = None
+        outcome = 'timeout'
+        last_pose: Tuple[float, float, float, float] = start
+
+        while time.time() < deadline:
+            if self._abort_event.is_set():
+                outcome = 'aborted'
+                break
+            pose = self._read_ned_pose()
+            if pose is None:
+                time.sleep(0.15)
+                continue
+            last_pose = pose
+            x, y, z, _ = pose
+            tele = self._latest_telemetry or {}
+            cmd_label = tele.get('command', '')
+            vel = tele.get('velocity') or {}
+            try:
+                speed = math.sqrt(
+                    float(vel.get('vx', 0.0)) ** 2
+                    + float(vel.get('vy', 0.0)) ** 2
+                    + float(vel.get('vz', 0.0)) ** 2
+                )
+            except (TypeError, ValueError):
+                speed = 0.0
+
+            # 判据 1：距目标 ≤ 容差
+            if target_xyz is not None:
+                tx, ty, tz = target_xyz
+                err = math.sqrt((tx - x) ** 2 + (ty - y) ** 2 + (tz - z) ** 2)
+                if err <= self._POS_REACHED_TOL:
+                    outcome = 'reached'
+                    break
+
+            # 判据 2：飞控回到 HOVER/IDLE 且速度稳定
+            if cmd_label in ('IDLE', 'HOVER', 'PLANNER_DONE') and speed < self._SPEED_SETTLED:
+                if settled_since is None:
+                    settled_since = time.time()
+                elif time.time() - settled_since >= self._SETTLE_HOLD_SEC:
+                    outcome = 'settled'
+                    break
+            else:
+                settled_since = None
+
+            time.sleep(0.15)
+
+        # 计算实际位移（NED 系）→ 反投到机体系，便于人/LLM 理解
+        x1, y1, z1, _ = last_pose
+        actual_dx_ned = x1 - x0
+        actual_dy_ned = y1 - y0
+        actual_dz = z1 - z0
+        # NED → body：用初始 heading 的逆旋转
+        cos_h, sin_h = math.cos(hdg0), math.sin(hdg0)
+        actual_dx_body =  cos_h * actual_dx_ned + sin_h * actual_dy_ned
+        actual_dy_body = -sin_h * actual_dx_ned + cos_h * actual_dy_ned
+
+        if action == 'MOVE_REL':
+            res_xy = math.sqrt(
+                (dx_req - actual_dx_body) ** 2 + (dy_req - actual_dy_body) ** 2
+            )
+            res_z = abs(dz_req - actual_dz)
+            tag = {
+                'reached':  '✓ 已到位',
+                'settled':  '○ 已稳定',
+                'timeout':  '✗ 超时未稳定',
+                'aborted':  '⏹ 用户打断',
+            }.get(outcome, outcome)
+            self._tui_print(
+                'VERIFY',
+                f'{tag}  请求 dx={dx_req:.2f} dy={dy_req:.2f} dz={dz_req:.2f}  '
+                f'实际 dx={actual_dx_body:.2f} dy={actual_dy_body:.2f} dz={actual_dz:.2f}  '
+                f'残差 xy={res_xy:.2f}m z={res_z:.2f}m',
+                color=_GREEN if outcome == 'reached' else _YELLOW,
+            )
+            # 中文反馈（用户 + LLM 都看得到）
+            if outcome == 'reached':
+                self._emit_feedback(
+                    f'已抵达：实际前进 {actual_dx_body:+.1f}m、侧移 {actual_dy_body:+.1f}m、'
+                    f'升降 {-actual_dz:+.1f}m（残差 {res_xy:.1f}m）'
+                )
+            elif outcome == 'settled':
+                self._emit_feedback(
+                    f'已停稳，但未完全到位：实际位移 {actual_dx_body:+.1f}m / '
+                    f'{actual_dy_body:+.1f}m / {-actual_dz:+.1f}m（残差 {res_xy:.1f}m）'
+                )
+            elif outcome == 'aborted':
+                # _abort_current_round 已经发了 HOVER 与中文反馈，这里只补技术细节
+                pass
+            else:
+                self._emit_feedback(
+                    f'位移指令超时：当前实际位移 {actual_dx_body:+.1f}m / '
+                    f'{actual_dy_body:+.1f}m / {-actual_dz:+.1f}m，转入悬停'
+                )
+                # 超时即停：主动发 HOVER 取消 goto_target，
+                # 否则 bridge 端 PLANNER_GOTO / GOTO_NED 会继续飞向目标。
+                self._publish_cmd({'action': 'HOVER', 'params': {}})
+                # 等飞控把 label 切回 HOVER 再让下一步开始
+                hover_deadline = time.time() + 3.0
+                while time.time() < hover_deadline:
+                    tele = self._latest_telemetry or {}
+                    if tele.get('command', '') in ('IDLE', 'HOVER'):
+                        break
+                    time.sleep(0.2)
+        else:  # MOVE_VELOCITY
+            self._tui_print(
+                'VERIFY',
+                f'MOVE_VELOCITY {outcome}  位移 dx={actual_dx_body:.2f} '
+                f'dy={actual_dy_body:.2f} dz={actual_dz:.2f}',
+                color=_GREEN if outcome != 'timeout' else _YELLOW,
+            )
+
     def _wait_command_done(self, action: str, params: Dict[str, Any]) -> None:
         """Block (in thread pool) until the command completes or times out."""
         if action in ('SET_SPEED', 'EMERGENCY_STOP'):
             return  # immediate; no wait needed
 
+        # SEARCH (visual observation): wait for label to leave SEARCHING_VISUAL
+        # text_command_bridge sets active_command_label='SEARCHING_VISUAL' while
+        # the YOLO observer is collecting frames; on timeout (~8s) it falls back
+        # to IDLE/HOVER and publishes SEARCH_RESULT.
+        if action == 'SEARCH':
+            deadline = time.time() + 12.0  # bridge timeout is 8s + safety margin
+            time.sleep(0.5)
+            while time.time() < deadline:
+                if self._abort_event.is_set():
+                    return
+                tele = self._latest_telemetry
+                if tele and tele.get('command', '') in ('IDLE', 'HOVER'):
+                    time.sleep(0.3)  # extra settle for SEARCH_RESULT to arrive
+                    return
+                time.sleep(0.3)
+            return
+
+        # FIND_AND_GOTO: wait for either SEARCH_FOUND→GOTO_NED→IDLE or timeout
+        if action == 'FIND_AND_GOTO':
+            deadline = time.time() + 60.0  # 20s search + up to 40s flight
+            time.sleep(0.5)
+            while time.time() < deadline:
+                if self._abort_event.is_set():
+                    return
+                tele = self._latest_telemetry
+                if tele and tele.get('command', '') in ('IDLE', 'HOVER'):
+                    return
+                time.sleep(0.3)
+            return
+
         duration = float(params.get('duration', 0.0))
 
-        # Timed actions: wait for duration + stability buffer
-        if action in ('MOVE_VELOCITY', 'MOVE_REL', 'HOVER', 'ORBIT') and duration > 0:
-            time.sleep(duration + 1.2)
+        # MOVE_REL / MOVE_VELOCITY: 闭环位置校验
+        # ──────────────────────────────────────────────────────────────────
+        # 旧逻辑：time.sleep(duration + 1.2)（纯开环、不校验是否真到位）
+        # 新逻辑：发指令前 snapshot 当前 NED 位置与 heading；把机体系 (dx,dy)
+        # 旋到 NED 算出目标点；边等边轮询遥测。完成判据三选一：
+        #   1) 距目标 ≤ POS_REACHED_TOL（默认 0.6 m）→ reached
+        #   2) 飞控状态已回 IDLE/HOVER 且速度 < SPEED_SETTLED 持续 SETTLE_HOLD
+        #      → settled（覆盖 MOVE_VELOCITY 直驱路径，无目标点收敛判据）
+        #   3) 超时 max(duration*2.5 + 3, 8) s → timeout
+        # 完成后向中文反馈通道汇报"实际位移 vs 期望 vs 残差"，
+        # 让 _execute_plan 的下一步在真正稳定后再开始。
+        if action in ('MOVE_REL', 'MOVE_VELOCITY'):
+            self._wait_move_done(action, params, duration)
+            return
+
+        # Timed actions (HOVER/ORBIT 等仍按时间等待 + 稳定缓冲)
+        if action in ('HOVER', 'ORBIT') and duration > 0:
+            # 不能用 time.sleep 一口气睡，否则 /stop 期间打不断
+            end = time.time() + duration + 1.2
+            while time.time() < end:
+                if self._abort_event.is_set():
+                    return
+                time.sleep(0.2)
             return
 
         if action in ('RTL', 'LAND'):
             # Wait until DISARMED (drone has landed)
             deadline = time.time() + 60.0
             while time.time() < deadline:
+                if self._abort_event.is_set():
+                    return
                 if not self._is_armed:
                     time.sleep(1.0)  # extra settle
                     return
@@ -1588,6 +2223,8 @@ class LLMClient(Node):
             deadline = time.time() + 20.0
             time.sleep(1.0)
             while time.time() < deadline:
+                if self._abort_event.is_set():
+                    return
                 pos = (self._latest_telemetry.get('position') or {}) \
                     if self._latest_telemetry else {}
                 alt_m = -float(pos.get('z', 0))
@@ -1610,25 +2247,84 @@ class LLMClient(Node):
         deadline = time.time() + timeout
         time.sleep(0.5)  # let text_command_bridge register the new command
         while time.time() < deadline:
+            if self._abort_event.is_set():
+                return
             tele = self._latest_telemetry
             if tele and tele.get('command', '') in done_cmds:
                 return
             time.sleep(0.3)
 
     def _execute_plan(self, commands: list, user_text: str = '') -> None:
-        """Run in thread pool: publish each command and wait for completion."""
+        """Run in thread pool: publish each command and wait for completion.
+
+        Provides Chinese feedback after each step and at plan end.
+        Auto-prepends TAKEOFF if UAV is on GROUND and the first step is a
+        flight/observe action — guarantees the closed-loop arming → climb →
+        next-step sequence even when the LLM omits TAKEOFF.
+        """
+        # ── Auto-TAKEOFF prepend for grounded plans ─────────────────────────
+        if commands and self._flight_phase == 'GROUND':
+            first_action = str(commands[0].get('action', '')).upper()
+            if first_action not in ('TAKEOFF', 'LAND', 'RTL', 'EMERGENCY_STOP', 'HOVER'):
+                self.get_logger().info(
+                    f'[PLAN] UAV grounded; prepending TAKEOFF({self._auto_alt}m) before plan'
+                )
+                commands = [{'action': 'TAKEOFF',
+                             'params': {'altitude': self._auto_alt}}] + list(commands)
+
+        # ── 起飞未完成时阻塞：bridge 的 publish_active_command 在
+        # takeoff_target_z_ned!=None 时优先吃 TAKEOFF 速度，会忽略后续的
+        # goto_target，导致 MOVE 指令被吞掉。这里在 plan 启动前等 TAKEOFF 收敛。
+        first_action = (str(commands[0].get('action', '')).upper()
+                        if commands else '')
+        if (self._flight_phase == 'TAKEOFF'
+                and first_action not in ('TAKEOFF', 'LAND', 'RTL',
+                                         'EMERGENCY_STOP', 'HOVER')):
+            self._tui_print(
+                'PLAN', '起飞尚未完成，等待 HOVER 稳定后再执行后续指令…',
+                color=_YELLOW,
+            )
+            self._wait_takeoff_settled()
+
         total = len(commands)
+        if total > 1:
+            self._emit_feedback(f'已规划 {total} 步任务，开始执行')
         for i, cmd in enumerate(commands, 1):
+            if self._abort_event.is_set():
+                self._tui_print(
+                    'PLAN', f'已用户打断，第 {i}/{total} 步起未执行',
+                    color=_YELLOW,
+                )
+                self._emit_feedback(f'任务已被打断，剩余 {total - i + 1} 步未执行')
+                return
             validated = self._parse_and_validate_single(cmd)
             if not validated:
                 self._tui_print('PLAN', f'第{i}/{total}步校验失败，跳过: {cmd}', color=_YELLOW)
                 continue
-            validated = self._apply_relative_language_overrides(user_text, validated)
+            # Relative-language overrides are only safe for SINGLE-step inputs
+            # where the LLM may mis-map a clear NL phrase ("右转90度" -> YAW_TO).
+            # In a plan, each step is its own primitive and reusing the full
+            # user_text against every step would reapply the override and clobber
+            # later steps (e.g. SEARCH -> MOVE_REL).  Skip overrides for plans.
+            if total == 1:
+                validated = self._apply_relative_language_overrides(user_text, validated)
             action = validated.get('action', '?')
             self._tui_print('PLAN', f'{i}/{total}  {_BOLD}{action}{_RST}  {validated.get("params", {})}')
             self._publish_cmd(validated)
-            if i < total:  # no wait after last step
-                self._wait_command_done(action, validated.get('params', {}))
+            # Wait for completion before next step (or before final report)
+            self._wait_command_done(action, validated.get('params', {}))
+            if self._abort_event.is_set():
+                self._tui_print(
+                    'PLAN', f'第 {i}/{total} 步执行中被用户打断',
+                    color=_YELLOW,
+                )
+                self._emit_feedback(
+                    f'任务已被打断，第 {i}/{total} 步未确认完成'
+                )
+                return
+            if i < total:
+                self._emit_feedback(f'第 {i}/{total} 步（{action}）已完成')
+        self._emit_feedback('任务已完成')
 
 
 def _read_line(prompt: str, default: str = '') -> str:
@@ -1806,8 +2502,6 @@ def _interactive_select() -> Dict[str, Any]:
     if any('llm_provider' in arg for arg in sys.argv):
         return {}
 
-    env_ollama_host  = os.environ.get('ANTHROPIC_BASE_URL', 'http://localhost:11434')
-    env_ollama_model = os.environ.get('ANTHROPIC_MODEL',    'llama3.2')
     env_groq_key     = os.environ.get('GROQ_API_KEY',       '')
 
     print('\n  UAV LLM 飞控终端\n')
@@ -1849,9 +2543,9 @@ def _interactive_select() -> Dict[str, Any]:
 
     # ── Ollama branch ─────────────────────────────────────────────────────────
     else:
-        print(f'  Ollama 主机地址  \033[90m当前: {env_ollama_host}\033[0m')
+        print(f'  Ollama 主机地址  \033[90m当前: {_DEFAULT_OLLAMA_HOST}\033[0m')
         raw = _read_line('  按 Enter 保留，或输入新地址: ', '')
-        cfg['ollama_host'] = raw or env_ollama_host
+        cfg['ollama_host'] = raw or _DEFAULT_OLLAMA_HOST
         print()
 
         # Fetch installed models; fall back to presets on failure
@@ -1867,11 +2561,11 @@ def _interactive_select() -> Dict[str, Any]:
             print(f'\r\033[K  \033[90m获取失败，使用预设模型列表\033[0m')
             ollama_opts = list(_OLLAMA_PRESETS)
 
-        # Mark the env-var model and compute its default index
+        # Mark the configured default model and compute its default index
         marked_opts = []
         default_m = 0
         for i, (name, detail) in enumerate(ollama_opts):
-            if name == env_ollama_model:
+            if name == _DEFAULT_OLLAMA_MODEL:
                 marked_opts.append((name, f'{detail}  \033[33m◀ 当前\033[0m'))
                 default_m = i
             else:
@@ -1882,19 +2576,32 @@ def _interactive_select() -> Dict[str, Any]:
             '选择 Ollama 模型', marked_opts, default_idx=default_m, viewport=True
         )
         if m_idx == len(ollama_opts):
-            cfg['ollama_model'] = _read_line('  模型名称: ', env_ollama_model)
+            cfg['ollama_model'] = _read_line('  模型名称: ', _DEFAULT_OLLAMA_MODEL)
         else:
             cfg['ollama_model'] = ollama_opts[m_idx][0]
+
+    # ── 解析模式选择 ──────────────────────────────────────────────────────────
+    print()
+    parser_opts = [
+        ('action', 'LLM 直接产出任务原语 JSON / plan，支持多步组合（推荐）'),
+        ('intent', '小模型语义槽位解析，再编译为单步原语，仅支持单步任务'),
+    ]
+    # action 模式作为默认（更通用，支持 plan）
+    parser_default = 1 if any('parser_mode:=intent' in a for a in sys.argv) else 0
+    pm_idx = _arrow_select('解析模式', parser_opts, default_idx=parser_default)
+    cfg['parser_mode'] = parser_opts[pm_idx][0]
 
     # ── 避障规划模式选择 ──────────────────────────────────────────────────────
     print()
     planner_opts = [
-        ('关闭（直接速度控制）', 'GOTO/飞往 → P 控制器直飞，速度快，无绕障'),
         ('启用（EGO-Planner）',  'GOTO/飞往 → 规划器绕障导航，需已启动规划节点'),
+        ('关闭（直接速度控制）', 'GOTO/飞往 → P 控制器直飞，速度快，无绕障'),
     ]
-    planner_default = 1 if any('enable_planner' in a for a in sys.argv) else 0
+    # 默认启用 EGO-Planner（除非命令行显式 -p enable_planner:=false）
+    planner_default = 1 if any('enable_planner:=false' in a or 'enable_planner:=False' in a
+                               for a in sys.argv) else 0
     p_idx = _arrow_select('避障规划模式', planner_opts, default_idx=planner_default)
-    cfg['enable_planner'] = (p_idx == 1)
+    cfg['enable_planner'] = (p_idx == 0)
 
     # ── Summary ───────────────────────────────────────────────────────────────
     print(f'  \033[90m─────────────────────────────\033[0m')
@@ -1905,6 +2612,7 @@ def _interactive_select() -> Dict[str, Any]:
     else:
         print(f'  主机   {cfg.get("ollama_host", "?")}')
         print(f'  模型   {cfg.get("ollama_model", "?")}')
+    print(f'  解析   {cfg.get("parser_mode", "?")}')
     planner_label = '✓ 启用（EGO-Planner）' if cfg.get('enable_planner') else '○ 关闭（直飞）'
     print(f'  规划   {planner_label}')
     print(f'  \033[90m─────────────────────────────\033[0m\n')

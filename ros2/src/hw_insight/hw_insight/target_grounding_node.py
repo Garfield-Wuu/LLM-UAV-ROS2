@@ -6,12 +6,22 @@ message.  For each detection bbox it samples the depth region, filters invalid
 values, takes the median, then back-projects the 2-D centroid to a 3-D point
 expressed in the camera optical frame.
 
+RGB / Depth resolution mismatch
+-------------------------------
+YOLO 在 RGB 图（当前 640×360；之前曾配置成 1280×720）上输出 bbox。RGB 与
+深度图分辨率不一定相同——本节点会自动按比例把 RGB bbox 映射到 depth 像素
+空间采样，再用 *RGB 的 K* 做反投影（因为 u,v 来自 RGB），所以两路分辨率
+即使不一致也能正确反投影。
+camera_info 话题需要订阅 RGB 那一路（AirSim ROS wrapper 会为 Scene 和
+DepthPlanar 各自发布一份相同 topic 名的 CameraInfo，但内容不同；这里只接受
+首个 width 与首个收到的 RGB 相机匹配的消息）。
+
 Topic contract
 --------------
 Subscribed:
   <detections_topic>  std_msgs/String     – JSON from yolo_world_detector
   <depth_topic>       sensor_msgs/Image   – DepthPlanar float32 (metres)
-  <camera_info_topic> sensor_msgs/CameraInfo
+  <camera_info_topic> sensor_msgs/CameraInfo  – 必须是 RGB 那路的内参
 
 Published:
   <camera_targets_topic>  std_msgs/String – JSON list of grounded targets:
@@ -35,6 +45,10 @@ Parameters
   depth_max_m           (float) default 50.0  – discard farther depths
   depth_sample_stride   (int)   default 4     – pixel stride inside bbox sampling
   max_depth_age_sec     (float) default 0.5   – reject stale depth images
+  rgb_width             (int)   default 0     – RGB 图像宽（0 = 自动从首张
+                                                 detections payload 推断；用于
+                                                 RGB->depth bbox 缩放）
+  rgb_height            (int)   default 0     – RGB 图像高（同上）
 """
 
 import json
@@ -68,6 +82,12 @@ class TargetGroundingNode(Node):
         self.declare_parameter('depth_max_m', 50.0)
         self.declare_parameter('depth_sample_stride', 4)
         self.declare_parameter('max_depth_age_sec', 0.5)
+        # 0 = 自动从 detections 中第一帧的 frame_id 关联的图像尺寸推断；
+        # 但 detections payload 里没有 width/height，所以这里允许显式给定，
+        # 否则首次收到 CameraInfo 时记录其尺寸作为 RGB 尺寸（AirSim wrapper 把
+        # RGB 和 Depth 的 camera_info 发到同一 topic，先到的那条决定了基准）。
+        self.declare_parameter('rgb_width', 0)
+        self.declare_parameter('rgb_height', 0)
 
         p = self.get_parameter
         det_topic = str(p('detections_topic').value)
@@ -78,6 +98,8 @@ class TargetGroundingNode(Node):
         self._depth_max = float(p('depth_max_m').value)
         self._stride = int(p('depth_sample_stride').value)
         self._max_depth_age = float(p('max_depth_age_sec').value)
+        self._rgb_w_param = int(p('rgb_width').value)
+        self._rgb_h_param = int(p('rgb_height').value)
 
         self._cam_targets_pub = self.create_publisher(
             String, self._cam_targets_topic, 10
@@ -97,6 +119,10 @@ class TargetGroundingNode(Node):
         self._fy: Optional[float] = None
         self._cx: Optional[float] = None
         self._cy: Optional[float] = None
+        # RGB 图像尺寸（来自 CameraInfo / 显式参数 / 检测 payload）；
+        # 用于把 RGB 像素空间 bbox 缩放到 depth 像素空间采样
+        self._rgb_w: Optional[int] = self._rgb_w_param if self._rgb_w_param > 0 else None
+        self._rgb_h: Optional[int] = self._rgb_h_param if self._rgb_h_param > 0 else None
         self._cam_info_received = False
 
         self.get_logger().info(
@@ -108,18 +134,48 @@ class TargetGroundingNode(Node):
     # ──────────────────────────────── callbacks ───────────────────────────────
 
     def _on_camera_info(self, msg: CameraInfo) -> None:
-        if self._cam_info_received:
+        # AirSim ROS wrapper 把 RGB 和 Depth 两路 CameraInfo 发到同一个 topic，
+        # 内容不同（fx/cx/cy 都按各自分辨率算）。我们要锁定 RGB 那一份：
+        # 假设 RGB 分辨率 >= Depth 分辨率，按最大 width 取胜。
+        msg_w = int(msg.width)
+        msg_h = int(msg.height)
+        if msg_w <= 0 or msg_h <= 0:
             return
+
+        # 如果用户显式指定了 rgb_width/rgb_height，只接受匹配的那条
+        if self._rgb_w_param > 0 and msg_w != self._rgb_w_param:
+            return
+        if self._rgb_h_param > 0 and msg_h != self._rgb_h_param:
+            return
+
+        # 取目前为止见过的最大分辨率作为 RGB（覆盖式更新，避免被先到的低分卡住）
+        if self._rgb_w is not None and self._rgb_h is not None:
+            cur_pixels = int(self._rgb_w) * int(self._rgb_h)
+            new_pixels = msg_w * msg_h
+            if new_pixels < cur_pixels:
+                return  # 比已记录的小，忽略（多半是 Depth 那条）
+            if new_pixels == cur_pixels and self._cam_info_received:
+                return  # 同尺寸 + 已锁定，无需重复处理
+
         k = msg.k  # row-major 3x3
         self._fx = float(k[0])
         self._fy = float(k[4])
         self._cx = float(k[2])
         self._cy = float(k[5])
-        self._cam_info_received = True
-        self.get_logger().info(
-            f'CameraInfo received: fx={self._fx:.2f} fy={self._fy:.2f} '
-            f'cx={self._cx:.2f} cy={self._cy:.2f}'
-        )
+        self._rgb_w = msg_w
+        self._rgb_h = msg_h
+        if not self._cam_info_received:
+            self._cam_info_received = True
+            self.get_logger().info(
+                f'CameraInfo locked (RGB): {msg_w}x{msg_h} '
+                f'fx={self._fx:.2f} fy={self._fy:.2f} '
+                f'cx={self._cx:.2f} cy={self._cy:.2f}'
+            )
+        else:
+            self.get_logger().info(
+                f'CameraInfo upgraded to higher-res RGB: {msg_w}x{msg_h} '
+                f'fx={self._fx:.2f}', throttle_duration_sec=10.0,
+            )
 
     def _on_depth(self, msg: Image) -> None:
         try:
@@ -167,27 +223,45 @@ class TargetGroundingNode(Node):
             )
             return
 
-        h, w = depth_map.shape
+        h, w = depth_map.shape  # depth 像素空间（如 360x640）
+        rgb_w = self._rgb_w if self._rgb_w else w
+        rgb_h = self._rgb_h if self._rgb_h else h
+        sx = float(w) / float(rgb_w)
+        sy = float(h) / float(rgb_h)
         results = []
         for det in detections:
             try:
                 bbox = det['bbox']
-                x1 = max(0, int(bbox['x_min']))
-                y1 = max(0, int(bbox['y_min']))
-                x2 = min(w - 1, int(bbox['x_max']))
-                y2 = min(h - 1, int(bbox['y_max']))
-                if x2 <= x1 or y2 <= y1:
+                # bbox 来自 RGB 像素空间；先在 RGB 空间裁剪，再线性映射到 depth 空间
+                rx1 = max(0, min(rgb_w - 1, int(bbox['x_min'])))
+                ry1 = max(0, min(rgb_h - 1, int(bbox['y_min'])))
+                rx2 = max(0, min(rgb_w - 1, int(bbox['x_max'])))
+                ry2 = max(0, min(rgb_h - 1, int(bbox['y_max'])))
+                if rx2 <= rx1 or ry2 <= ry1:
                     continue
+
+                # depth 空间整数坐标：用 floor / ceil 保证至少 1 像素覆盖
+                x1 = max(0, min(w - 1, int(np.floor(rx1 * sx))))
+                y1 = max(0, min(h - 1, int(np.floor(ry1 * sy))))
+                x2 = max(0, min(w - 1, int(np.ceil(rx2 * sx))))
+                y2 = max(0, min(h - 1, int(np.ceil(ry2 * sy))))
+                if x2 <= x1:
+                    x2 = min(w - 1, x1 + 1)
+                if y2 <= y1:
+                    y2 = min(h - 1, y1 + 1)
 
                 depth_m = self._sample_median_depth(depth_map, x1, y1, x2, y2)
                 if depth_m is None:
                     self.get_logger().warn(
-                        f'No valid depth for bbox [{x1},{y1},{x2},{y2}]'
+                        f'No valid depth for bbox '
+                        f'rgb=[{rx1},{ry1},{rx2},{ry2}] '
+                        f'depth=[{x1},{y1},{x2},{y2}]'
                     )
                     continue
 
-                u = (x1 + x2) / 2.0
-                v = (y1 + y2) / 2.0
+                # 反投影：u, v 仍用 RGB 像素坐标，配 RGB 的 K（FOV 一致才成立）
+                u = (rx1 + rx2) / 2.0
+                v = (ry1 + ry2) / 2.0
                 x_cam = (u - self._cx) * depth_m / self._fx
                 y_cam = (v - self._cy) * depth_m / self._fy
                 z_cam = depth_m

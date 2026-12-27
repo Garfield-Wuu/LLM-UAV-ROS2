@@ -55,13 +55,17 @@ def generate_launch_description():
         }.items(),
     )
 
-    # Static TF: world -> world_ned (identity) so that the ego_planner's
-    # 'world'-frame occupancy data can coexist with AirSim's NED frames.
+    # Static TF: world (ENU) ↔ PX4 (NED)
+    #   ENU→NED 旋转：x_NED = y_ENU, y_NED = x_ENU, z_NED = -z_ENU
+    #   等效旋转：绕 (1,1,0)/√2 转 180°，四元数 (x=√2/2, y=√2/2, z=0, w=0)
+    # 之前这里用 identity → RViz 里 PX4 帧的可视化（飞机模型、原始 TF）
+    # 与 ENU world 的 grid_map 占据栅格不在同一坐标，看起来像"飞机飞过障碍"。
     world_tf = ExecuteProcess(
         cmd=[
             'ros2', 'run', 'tf2_ros', 'static_transform_publisher',
             '--x', '0', '--y', '0', '--z', '0',
-            '--roll', '0', '--pitch', '0', '--yaw', '0',
+            '--qx', '0.7071068', '--qy', '0.7071068',
+            '--qz', '0', '--qw', '0',
             '--frame-id', 'world', '--child-frame-id', 'PX4',
         ],
         output='screen',

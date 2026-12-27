@@ -1,0 +1,24 @@
+--- a/ros2/src/airsim_ros_pkgs/src/airsim_ros_wrapper.cpp
++++ b/ros2/src/airsim_ros_pkgs/src/airsim_ros_wrapper.cpp
+@@ -214,8 +214,9 @@
+                     }
+ 
+-					RCLCPP_INFO_STREAM(nh_->get_logger(), "----------topic_prefix=" << topic_prefix << " , curr_camera_name=" << curr_camera_name << " , last=" << image_type_int_to_string_map_.at(capture_setting.image_type));
++					//RCLCPP_INFO_STREAM(nh_->get_logger(), "----------topic_prefix=" << topic_prefix << " , curr_camera_name=" << curr_camera_name << " , last=" << image_type_int_to_string_map_.at(capture_setting.image_type));
+                     const std::string camera_topic = topic_prefix + "/" + curr_camera_name + "/" + image_type_int_to_string_map_.at(capture_setting.image_type);
++                    const std::string camera_topic_info = topic_prefix + "/" + curr_camera_name;
+                     image_pub_vec_.push_back(image_transporter.advertise(camera_topic, 1));
+-                    cam_info_pub_vec_.push_back(nh_->create_publisher<sensor_msgs::msg::CameraInfo>(camera_topic + "/camera_info", 10));
++                    cam_info_pub_vec_.push_back(nh_->create_publisher<sensor_msgs::msg::CameraInfo>(camera_topic_info + "/camera_info", 10));
+                     camera_info_msg_vec_.push_back(generate_cam_info(curr_camera_name, camera_setting, capture_setting));
+                 }
+@@ -439,8 +440,8 @@
+ {
+     unused(request);
+-    unused(response);
+     std::lock_guard<std::mutex> guard(control_mutex_);
+ 
+     airsim_client_->reset();
++    response->success = true;
+     return true; //todo
+ }

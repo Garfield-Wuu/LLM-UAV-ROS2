@@ -30,7 +30,7 @@ from typing import Dict, Optional, Tuple
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import String
+from std_msgs.msg import String, Bool
 from geometry_msgs.msg import PoseStamped
 from px4_msgs.msg import VehicleCommand, VehicleLocalPosition, VehicleStatus
 
@@ -41,6 +41,8 @@ from hw_interface.msg import HWSimpleKeyboardInfo
 ARM_TRIGGER_Z = -6.0     # m/s, NED upward – crosses move_velocity's z < -5 gate
 ARM_TRIGGER_SEC = 2.5    # seconds: WSL2 time-sync jitter can delay ARM acceptance;
                          # 2.5s gives PX4 time to reconverge before giving up
+TAKEOFF_SETTLE_SEC = 0.6 # seconds: 高度进入容差后保持 ≥ 该时长才算起飞完成，
+                         # 触发 switch_to_hover 收尾、释放 takeoff_target_z_ned
 
 # ── Speed hard limits (safety clamps) ────────────────────────────────────────
 MAX_H_SPEED = 15.0       # m/s horizontal
@@ -131,10 +133,19 @@ class TextCommandBridge(Node):
             VehicleStatus, '/fmu/out/vehicle_status',
             self.vehicle_status_callback, qos_profile,
         )
+        # ── WebUI 安全控制订阅（优先级高于普通任务）──────────────────────────
+        self.create_subscription(
+            Bool, '/uav/emergency_stop',
+            self._on_webui_emergency_stop, 10,
+        )
+        self.create_subscription(
+            String, '/uav/mode_override',
+            self._on_webui_mode_override, 10,
+        )
 
         # ── Speed / gain parameters ─────────────────────────────────────────
-        self.default_speed_xy = 4.0
-        self.default_speed_z = 2.5
+        self.default_speed_xy = 2.5
+        self.default_speed_z = 1.5
         self.default_yaw_rate = 0.6
         self.default_duration = 1.0
         self.takeoff_altitude_default = 6.0
@@ -150,9 +161,19 @@ class TextCommandBridge(Node):
         self.publish_report_pending: bool = False
         self.planner_control_active: bool = False
 
+        # ── PLANNER_GOTO 到达监测 ────────────────────────────────────────────
+        # planner_mode_for_goto=True 时，GOTO_NED 不走自带 P 控制器而是把目标
+        # 发给 EGO-Planner。但 LLM 客户端等待完成的方式是轮询 active_command_label
+        # 变成 IDLE/HOVER/PLANNER_DONE；如果不在到达时主动切 label，LLM 端会
+        # 一直等到 90s 超时才发下一条指令。
+        self.planner_goto_target: Optional[Tuple[float, float, float]] = None
+        self.PLANNER_GOTO_REACHED_TOL_M: float = 1.0      # NED 平面到达阈值
+        self.PLANNER_GOTO_REACHED_ALT_TOL_M: float = 1.0  # 高度到达阈值
+
         # ── TAKEOFF (altitude hold + ARM phase) ─────────────────────────────
         self.takeoff_target_z_ned: Optional[float] = None
         self.takeoff_start_ns: Optional[int] = None
+        self.takeoff_settled_ns: Optional[int] = None  # 高度首次进入容差的时刻
 
         # ── GOTO_NED state (NED x, y, z) ────────────────────────────────────
         self.goto_target: Optional[Tuple[float, float, float]] = None
@@ -174,14 +195,25 @@ class TextCommandBridge(Node):
         self.has_local_position: bool = False
 
         # ── Visual-semantic search state ─────────────────────────────────────
+        # _search_mode: 'GOTO' = FIND_AND_GOTO (fly to target after detect)
+        #               'OBSERVE' = SEARCH (report and stay in place)
         self._search_active: bool = False
         self._search_query: str = ''
+        self._search_mode: str = 'GOTO'
         self._search_deadline_ns: Optional[int] = None
         self._search_timeout_sec: float = 20.0  # seconds before giving up
+        # SEARCH (observe-only) accumulates findings until timeout/end
+        self._search_observe_findings: list = []
+        # 在搜索激活期间，按此周期向 yolo_world_detector 重发 target_query，
+        # 让 on_query 模式的 detector 反复触发推理；否则一次失败（如 AirSim
+        # 渲染抖动那一帧没拍到目标）就会让整个 SEARCH 默默超时返回"未发现"。
+        self._search_repoll_interval_sec: float = 0.6
+        self._search_last_repoll_ns: Optional[int] = None
 
         # ── Timers ───────────────────────────────────────────────────────────
         self.create_timer(ORBIT_TIMER_DT, self.publish_active_command)
         self.create_timer(0.2, self.publish_telemetry_status)
+        self.create_timer(0.2, self._repoll_search_query)
 
         self.get_logger().info('Text command bridge ready on /uav/user_command')
         self.get_logger().info(
@@ -215,6 +247,9 @@ class TextCommandBridge(Node):
 
     def publish_active_command(self) -> None:
         if self.planner_control_active:
+            # 检测 PLANNER_GOTO 是否已到达：如已到，主动把状态切到 PLANNER_DONE
+            # 让 llm_client 端的轮询能立刻识别完成、推进下一条指令。
+            self._check_planner_goto_arrived()
             if self.publish_report_pending:
                 self.publish_status('PUBLISHED', self.active_command_label)
                 self.publish_report_pending = False
@@ -264,14 +299,37 @@ class TextCommandBridge(Node):
     # ═══════════════════════ Per-mode velocity computers ═════════════════════
 
     def _compute_takeoff_velocity(self) -> VelocityCommand:
-        """ARM phase → altitude hold."""
+        """ARM phase → altitude hold → auto-finish to HOVER.
+
+        到达目标高度后只发零速度还不够：takeoff_target_z_ned 不清掉的话，
+        publish_active_command 永远走 takeoff 优先级分支，遥测 command 字段
+        卡在 'TAKEOFF'，client 端无法识别起飞完成。这里在高度连续保持
+        TAKEOFF_SETTLE_SEC 之后自动 switch_to_hover() 收尾。
+        """
         if self._in_arm_phase():
             return VelocityCommand(0.0, 0.0, ARM_TRIGGER_Z, 0.0, None)
         if not self.has_local_position:
             return VelocityCommand(0.0, 0.0, ARM_TRIGGER_Z, 0.0, None)
         z_error = self.takeoff_target_z_ned - self.vehicle_local_position.z  # type: ignore[operator]
         if abs(z_error) <= self.altitude_tolerance:
+            now_ns = self.get_clock().now().nanoseconds
+            if self.takeoff_settled_ns is None:
+                self.takeoff_settled_ns = now_ns
+            elif (now_ns - self.takeoff_settled_ns) / 1e9 >= TAKEOFF_SETTLE_SEC:
+                target_z = self.takeoff_target_z_ned
+                self.get_logger().info(
+                    f'[TAKEOFF] 已稳定在目标高度 ({-target_z:.1f}m)，切换 HOVER'
+                )
+                self.switch_to_hover()
+                self.publish_status('TELEMETRY', 'TAKEOFF_DONE', {
+                    'altitude': -target_z,
+                    'position': {'x': self.vehicle_local_position.x,
+                                 'y': self.vehicle_local_position.y,
+                                 'z': self.vehicle_local_position.z},
+                })
             return VelocityCommand(0.0, 0.0, 0.0, 0.0, None)
+        # 离开容差 → 重置稳定计时器
+        self.takeoff_settled_ns = None
         z_cmd = max(-self.max_takeoff_z_speed,
                     min(self.max_takeoff_z_speed, self.altitude_kp * z_error))
         return VelocityCommand(0.0, 0.0, z_cmd, 0.0, None)
@@ -447,13 +505,17 @@ class TextCommandBridge(Node):
             self.planner_control_active = False
 
         # Cancel any active visual search when a new command arrives
-        if self._search_active and action != 'FIND_AND_GOTO':
+        # (skip self-cancel when the new command is the same visual primitive)
+        if self._search_active and action not in ('FIND_AND_GOTO', 'SEARCH'):
             self.get_logger().info(
-                f'[FIND_AND_GOTO] Search for "{self._search_query}" cancelled by {action}'
+                f'[VISUAL] Search for "{self._search_query}" cancelled by {action}'
             )
             self._search_active = False
             self._search_query = ''
+            self._search_mode = 'GOTO'
             self._search_deadline_ns = None
+            self._search_observe_findings = []
+            self._search_last_repoll_ns = None
 
         # ── TAKEOFF ──────────────────────────────────────────────────────────
         if action == 'TAKEOFF':
@@ -538,6 +600,34 @@ class TextCommandBridge(Node):
             dy = self.param_float(params, 'dy', 0.0)
             dz = self.param_float(params, 'dz', 0.0)
             duration = max(0.2, self.param_float(params, 'duration', 2.0))
+
+            # ── 前向位移走 EGO-Planner（仅 planner_mode_for_goto=True 时启用）──
+            # dx > 0 表示机体前向位移 — 把 (dx, dy, dz) 用当前 heading 旋转到
+            # NED 世界系，叠加当前位姿生成 GOTO_NED，让 EGO-Planner 接管避障。
+            # dx <= 0（后退 / 纯侧向 / 纯升降）保持原 MOVE_VELOCITY 直驱不变。
+            if self.planner_mode_for_goto and dx > 0:
+                h = float(self.vehicle_local_position.heading)
+                cos_h = math.cos(h)
+                sin_h = math.sin(h)
+                dx_ned = cos_h * dx - sin_h * dy
+                dy_ned = sin_h * dx + cos_h * dy
+                tx = float(self.vehicle_local_position.x) + dx_ned
+                ty = float(self.vehicle_local_position.y) + dy_ned
+                # body-frame dz: +down -up（与 NED z 同向）→ altitude = -z_ned
+                current_alt = -float(self.vehicle_local_position.z)
+                target_alt = max(0.5, current_alt - dz)
+                self.get_logger().info(
+                    f'[MOVE_REL→PLANNER] dx={dx:.2f} dy={dy:.2f} dz={dz:.2f} '
+                    f'heading={math.degrees(h):.0f}° → GOTO_NED '
+                    f'x={tx:.2f} y={ty:.2f} alt={target_alt:.2f}'
+                )
+                self.apply_command(
+                    'GOTO_NED',
+                    {'x': tx, 'y': ty, 'altitude': target_alt},
+                    raw_command,
+                )
+                return
+
             self.apply_command(
                 'MOVE_VELOCITY',
                 {'vx': dx / duration, 'vy': dy / duration,
@@ -618,6 +708,7 @@ class TextCommandBridge(Node):
             if self.planner_mode_for_goto:
                 self._clear_nav_state()
                 self.planner_control_active = True
+                self.planner_goto_target = (tx, ty, alt)  # NED x/y, ENU 高度
                 self.active_command = self.hover_command
                 self.active_command_label = 'PLANNER_GOTO'
                 self.publish_status('MAPPED', raw_command, {
@@ -689,6 +780,9 @@ class TextCommandBridge(Node):
             self._clear_nav_state()
             self._search_active = True
             self._search_query = query
+            self._search_mode = 'GOTO'
+            self._search_observe_findings = []
+            self._search_last_repoll_ns = None
             self._search_deadline_ns = (
                 self.get_clock().now().nanoseconds + int(self._search_timeout_sec * 1e9)
             )
@@ -710,6 +804,45 @@ class TextCommandBridge(Node):
             self.publish_report_pending = True
             return
 
+        # ── SEARCH (visual observation, no flying) ────────────────────────────
+        if action == 'SEARCH':
+            query = str(params.get('query', '')).strip()
+            if not query:
+                self.publish_status('UNKNOWN_COMMAND', raw_command,
+                                    {'reason': 'EMPTY_VISUAL_QUERY', 'fallback': 'HOVER'})
+                self.switch_to_hover()
+                return
+            # Hover in place; reuse detection pipeline but don't fly to target
+            self._clear_nav_state()
+            self._search_active = True
+            self._search_query = query
+            self._search_mode = 'OBSERVE'
+            self._search_observe_findings = []
+            self._search_last_repoll_ns = None  # 让首发立即触发，无需等节流
+            # SEARCH = 单帧"当下状态查询"：收到第一帧检出即结束。下面的超时
+            # 仅作为"那一帧未检出"的兜底（覆盖 YOLO ~150ms + 传输 + 余量）。
+            search_observe_timeout = 2.0
+            self._search_deadline_ns = (
+                self.get_clock().now().nanoseconds + int(search_observe_timeout * 1e9)
+            )
+            self.active_command = self.hover_command
+            self.active_command_label = 'SEARCHING_VISUAL'
+            # Publish query to YOLO-World detector
+            q_msg = String()
+            q_msg.data = query
+            self._target_query_pub.publish(q_msg)
+            self.publish_status('MAPPED', raw_command, {
+                'action': action,
+                'query': query,
+                'timeout_sec': search_observe_timeout,
+            })
+            self.get_logger().info(
+                f'[SEARCH] Observing for "{query}" '
+                f'(timeout={search_observe_timeout:.0f}s, no flight)'
+            )
+            self.publish_report_pending = True
+            return
+
         # ── Unknown ───────────────────────────────────────────────────────────
         self.publish_status('UNKNOWN_COMMAND', raw_command,
                             {'reason': f'UNSUPPORTED_ACTION_{action}', 'fallback': 'HOVER'})
@@ -721,10 +854,13 @@ class TextCommandBridge(Node):
         """Clear all continuous-nav state without resetting active_command."""
         self.takeoff_target_z_ned = None
         self.takeoff_start_ns = None
+        self.takeoff_settled_ns = None
         self.goto_target = None
         self.orbit_center = None
         self.yaw_target = None
         self.command_deadline_ns = None
+        # 清掉 planner 接管路径上的状态：planner_control_active 由调用方按需重设
+        self.planner_goto_target = None
 
     def switch_to_hover(self) -> None:
         self._clear_nav_state()
@@ -732,12 +868,68 @@ class TextCommandBridge(Node):
         self.active_command_label = 'IDLE'
         self.publish_report_pending = True
 
+    def _repoll_search_query(self) -> None:
+        """Periodically re-publish target_query while a SEARCH is active.
+
+        仅对 FIND_AND_GOTO（GOTO 模式）启用——它需要持续尝试直到检出目标
+        才能起飞导航。SEARCH（OBSERVE 模式）只要一帧推理结果就够，由
+        _on_semantic_targets_world 收到第一帧后立即结束，不需要重发。
+        """
+        if not self._search_active or not self._search_query:
+            return
+        if self._search_mode != 'GOTO':
+            return
+        now_ns = self.get_clock().now().nanoseconds
+        if self._search_deadline_ns is not None and now_ns >= self._search_deadline_ns:
+            return  # 让 publish_active_command 的超时分支接管
+        if self._search_last_repoll_ns is not None:
+            elapsed = (now_ns - self._search_last_repoll_ns) * 1e-9
+            if elapsed < self._search_repoll_interval_sec:
+                return
+        self._search_last_repoll_ns = now_ns
+        q_msg = String()
+        q_msg.data = self._search_query
+        self._target_query_pub.publish(q_msg)
+
     def _cancel_search(self, reason: str = 'cancelled') -> None:
-        """Cancel an in-progress visual search and revert to HOVER."""
+        """Cancel an in-progress visual search and revert to HOVER.
+
+        For SEARCH (OBSERVE) mode this is the *normal* completion path:
+        on timeout we publish a SEARCH_RESULT summarising what was found.
+        """
         query = self._search_query
+        mode = self._search_mode
+        findings = list(self._search_observe_findings)
         self._search_active = False
         self._search_query = ''
+        self._search_mode = 'GOTO'
         self._search_deadline_ns = None
+        self._search_observe_findings = []
+        self._search_last_repoll_ns = None
+
+        if mode == 'OBSERVE':
+            # SEARCH primitive: timeout is the natural end-of-task
+            findings_clean = [
+                {k: v for k, v in f.items() if not k.startswith('_')}
+                for f in findings
+            ]
+            self.publish_status('SEARCH_RESULT', 'SEARCH', {
+                'query': query,
+                'count': len(findings_clean),
+                'findings': findings_clean,
+            })
+            if findings_clean:
+                self.get_logger().info(
+                    f'[SEARCH] Observation done — found {len(findings_clean)} "{query}"'
+                )
+            else:
+                self.get_logger().info(
+                    f'[SEARCH] Observation done — no "{query}" detected'
+                )
+            self.switch_to_hover()
+            return
+
+        # GOTO mode: cancellation/timeout means failure
         self.publish_status('SEARCH_FAILED', 'FIND_AND_GOTO', {
             'query': query, 'reason': reason,
         })
@@ -771,8 +963,11 @@ class TextCommandBridge(Node):
         """Handle detections from semantic_target_tf_node.
 
         Called when YOLO-World + grounding + TF pipeline publishes a world-frame
-        target list on /uav/semantic_targets_world.  If a FIND_AND_GOTO search
-        is active, selects the best detection and transitions to GOTO_NED.
+        target list on /uav/semantic_targets_world.
+
+        Behaviour by search mode:
+          - GOTO  (FIND_AND_GOTO): pick best target and transition to GOTO_NED
+          - OBSERVE (SEARCH):      accumulate findings, stay in place, no flight
         """
         if not self._search_active:
             return  # no active search — ignore detections
@@ -780,14 +975,60 @@ class TextCommandBridge(Node):
         try:
             data = json.loads(msg.data)
         except json.JSONDecodeError as exc:
-            self.get_logger().warn(f'[FIND_AND_GOTO] JSON parse error: {exc}')
+            self.get_logger().warn(f'[VISUAL] JSON parse error: {exc}')
             return
 
         targets = data.get('targets', [])
         if not targets:
             return  # wait for the next frame
 
-        # Select highest-confidence target
+        # ── OBSERVE mode: report what is *currently* visible (single frame) ────
+        # SEARCH 是"当下状态查询"——拿到第一帧带目标的检测结果就立即结束
+        # 整个 SEARCH 流程，不等 8s 超时也不再重发 query。一帧内 YOLO+NMS
+        # 通常已不重复出框，但偶尔有高度重叠 bbox，做 1m 半径帧内聚合兜底。
+        if self._search_mode == 'OBSERVE':
+            cluster_radius_m = 1.0
+            frame_findings: list = []
+            for t in targets:
+                score = float(t.get('score', 0.0))
+                if score < 0.15:
+                    continue
+                label = str(t.get('label', '?'))
+                x_w = float(t.get('x_world', 0.0))
+                y_w = float(t.get('y_world', 0.0))
+                z_w = float(t.get('z_world', 0.0))
+                merged = False
+                for f in frame_findings:
+                    if f['label'] != label:
+                        continue
+                    dx = f['x_world'] - x_w
+                    dy = f['y_world'] - y_w
+                    if (dx * dx + dy * dy) ** 0.5 <= cluster_radius_m:
+                        if score > f['score']:
+                            f.update({
+                                'score': score,
+                                'depth_m': float(t.get('depth_m', 0.0)),
+                                'x_world': x_w, 'y_world': y_w, 'z_world': z_w,
+                            })
+                        merged = True
+                        break
+                if merged:
+                    continue
+                frame_findings.append({
+                    'label': label,
+                    'score': score,
+                    'depth_m': float(t.get('depth_m', 0.0)),
+                    'x_world': x_w,
+                    'y_world': y_w,
+                    'z_world': z_w,
+                })
+            self._search_observe_findings = frame_findings
+            # 收到一帧有效结果即结束 SEARCH，由 _cancel_search 走 SEARCH_RESULT 分支
+            if frame_findings:
+                self._cancel_search(reason='completed')
+            return
+
+        # ── GOTO mode (FIND_AND_GOTO): pick best target and transition ────────
         best = max(targets, key=lambda t: float(t.get('score', 0.0)))
         score = float(best.get('score', 0.0))
         if score < 0.15:
@@ -822,7 +1063,10 @@ class TextCommandBridge(Node):
         # Clear search state BEFORE calling apply_command
         self._search_active = False
         self._search_query = ''
+        self._search_mode = 'GOTO'
         self._search_deadline_ns = None
+        self._search_observe_findings = []
+        self._search_last_repoll_ns = None
 
         self.publish_status('SEARCH_FOUND', 'FIND_AND_GOTO', {
             'query': query,
@@ -932,6 +1176,38 @@ class TextCommandBridge(Node):
         msg.pose.orientation.w = 1.0
         self.target_goal_pub.publish(msg)
 
+    def _check_planner_goto_arrived(self) -> None:
+        """规划器接管期间监测飞机是否抵达 PLANNER_GOTO 目标。
+
+        到达条件（NED 系）：
+          horizontal_err = sqrt((x-tx)^2 + (y-ty)^2) <= PLANNER_GOTO_REACHED_TOL_M
+          vertical_err   = abs(altitude - target_alt) <= PLANNER_GOTO_REACHED_ALT_TOL_M
+        到达后切 active_command_label 为 'PLANNER_DONE'，让 llm_client 立刻推进下一条；
+        EGO-Planner 自身也会在到达后停止发 bspline，速度桥的看门狗（35Hz, 0.35s 超时）
+        会发一条零速度让飞机悬停，物理上不会冲过头。
+        """
+        if (self.planner_goto_target is None
+                or not self.has_local_position):
+            return
+        tx, ty, t_alt = self.planner_goto_target
+        cx = float(self.vehicle_local_position.x)
+        cy = float(self.vehicle_local_position.y)
+        c_alt = float(-self.vehicle_local_position.z)
+        h_err = math.hypot(cx - tx, cy - ty)
+        v_err = abs(c_alt - t_alt)
+        if (h_err <= self.PLANNER_GOTO_REACHED_TOL_M
+                and v_err <= self.PLANNER_GOTO_REACHED_ALT_TOL_M):
+            self.active_command_label = 'PLANNER_DONE'
+            self.planner_goto_target = None
+            self.planner_control_active = False
+            # 切回 hover_command，避免后续 publish 把残留 planner 控制持续输出
+            self.active_command = self.hover_command
+            self.publish_report_pending = True
+            self.get_logger().info(
+                f'[PLANNER_GOTO] arrived: target=({tx:.1f},{ty:.1f},alt={t_alt:.1f}) '
+                f'h_err={h_err:.2f}m v_err={v_err:.2f}m'
+            )
+
     @staticmethod
     def _angle_diff(target: float, current: float) -> float:
         """Shortest signed angular difference in [-π, π]."""
@@ -953,6 +1229,34 @@ class TextCommandBridge(Node):
             return float(text)
         except ValueError:
             return default
+
+    # ── WebUI 安全控制回调 ────────────────────────────────────────────────────
+
+    def _on_webui_emergency_stop(self, msg: Bool) -> None:
+        """接收 WebUI E-STOP 按钮（Bool=True → 立即触发 EMERGENCY_STOP）。"""
+        if not msg.data:
+            return
+        self.get_logger().warn('[WebUI] Emergency stop triggered from frontend')
+        self.switch_to_hover()
+        self.active_command_label = 'EMERGENCY_STOP'
+        self._publish_vehicle_command(
+            VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, param1=0.0
+        )
+        self.publish_status('MAPPED', 'WEBUI_ESTOP', {'action': 'EMERGENCY_STOP'})
+
+    def _on_webui_mode_override(self, msg: String) -> None:
+        """接收 WebUI 模式覆盖按钮（'HOLD' → HOVER；'OFFBOARD' → 保持 Offboard 心跳）。"""
+        mode = msg.data.strip().upper()
+        self.get_logger().info(f'[WebUI] Mode override: {mode}')
+        if mode == 'HOLD':
+            self.switch_to_hover()
+            self.active_command_label = 'HOVER'
+            self.publish_status('MAPPED', 'WEBUI_HOLD', {'action': 'HOVER'})
+        elif mode == 'OFFBOARD':
+            # Offboard 心跳由 publish_active_command 自动维持；此处仅记录
+            self.publish_status('INFO', 'WEBUI_OFFBOARD', {'mode': 'offboard'})
+        else:
+            self.get_logger().warn(f'[WebUI] Unknown mode override: {mode}')
 
     def publish_status(self, status: str, command: str,
                        extra: Optional[Dict] = None) -> None:

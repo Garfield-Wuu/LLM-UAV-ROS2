@@ -334,8 +334,14 @@ void GridMap::projectDepthImage()
 
                     if (raw_val == 0)
                     {
-                        // 无返回/无效像素：当作自由空间光线端点
-                        depth = mp_.max_ray_length_ + 0.1;
+                        // depth=0 在 AirSim DepthPlanar 里有两种来源：
+                        //   (A) 物体超出量程（远处天空）— 应当作 free space 端点
+                        //   (B) 物体太近（< ~0.3m）相机失败返回 0 — 是真实障碍
+                        // 旧实现一律按 (A) 处理 → 贴近树/墙时 raycast 反过来把
+                        // 已捕获的占据体素擦掉，造成"近处障碍消失"的现象。
+                        // 这里选择保守路径：跳过该像素，既不当 free 也不投影成障碍，
+                        // 留给已有 occupancy 的累积证据继续生效。
+                        continue;
                     }
                     else if (depth < mp_.depth_filter_mindist_)
                     {

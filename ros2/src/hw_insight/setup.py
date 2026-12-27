@@ -22,7 +22,7 @@ setup(
     zip_safe=True,
     maintainer='hw',
     maintainer_email='toplaya@126.com',
-    description='TODO: Package description',
+    description='Natural language task interpretation and simulation bridges for PX4 and AirSim.',
     license='TODO: License declaration',
     #tests_require=['pytest'],
     entry_points={
@@ -39,6 +39,7 @@ setup(
             'test_planner_feedback = hw_insight.test_planner_feedback:main',
             'gcs_dashboard = hw_insight.gcs_dashboard:main',
             'flight_regression_runner = hw_insight.flight_regression_runner:main',
+            'scenario_runner = hw_insight.scenario_runner:main',
             'llm_client = hw_insight.llm_client:main',
             'yolo_world_detector = hw_insight.yolo_world_detector:main',
             'target_grounding_node = hw_insight.target_grounding_node:main',
@@ -49,6 +50,8 @@ setup(
             'odom_path_node = hw_insight.odom_path_node:main',
             'depth_restamper_node = hw_insight.depth_restamper_node:main',
             'detections_image_overlay = hw_insight.detections_image_overlay:main',
+            'system_health_publisher = hw_insight.system_health_publisher:main',
+            'webui_state_bridge = hw_insight.webui_state_bridge:main',
         ],
     },
 )

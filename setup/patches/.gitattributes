@@ -1,0 +1,2 @@
+# Unified diffs use a single space as the context marker for empty lines.
+*.patch text eol=lf whitespace=-blank-at-eol
