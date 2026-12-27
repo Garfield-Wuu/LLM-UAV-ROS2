@@ -4,11 +4,12 @@
 
 ## 工作区布局
 
-示例假设仓库位于 `~/hw-ros2`。同一工作区已有源码时，请沿用当前目录。首次检出可执行：
+示例假设仓库位于 `~/Workspace/Projects/hw-ros2`。同一工作区已有源码时，请沿用当前目录。首次检出可执行以下命令。
 
 ```bash
-git clone https://github.com/Garfield-Wuu/LLM-UAV-ROS2.git ~/hw-ros2
-cd ~/hw-ros2
+mkdir -p ~/Workspace/Projects
+git clone https://github.com/Garfield-Wuu/LLM-UAV-ROS2.git ~/Workspace/Projects/hw-ros2
+cd ~/Workspace/Projects/hw-ros2
 ```
 
 | 组件 | 历史工作区记录 | 放置方式 |
@@ -20,7 +21,7 @@ cd ~/hw-ros2
 | 视觉与仿真接口 | Windows 侧 Unreal 场景和 [AirSim](https://github.com/microsoft/AirSim) | Ubuntu 侧提供 `airsim_interfaces` 与 `airsim_ros_pkgs`，并应用下方兼容补丁 |
 | 语言模型 | Ollama 原生 `/api/chat`，示例模型 `qwen2.5-coder:7b` | 设置 `OLLAMA_HOST` 为含协议的根地址，模型名由 `OLLAMA_MODEL` 或 ROS 参数指定。Groq 可选，通过环境变量 `GROQ_API_KEY` 配置 |
 
-原环境还有 px4_ros_com 和 px4-ros2-interface-lib 1.4.0 的示例包，离线复核不依赖它们。Windows 侧的地图、AirSim 配置、编译输出、虚拟磁盘和模型权重均不在本仓库内。
+原环境还有 px4_ros_com 和 px4-ros2-interface-lib 1.4.0 的示例包，离线复核不依赖它们。Windows 侧请参考 [AirSim 复现指南](airsim.md)，其中提供 Blocks 快速试跑、UE4 地图接入和 [PX4 配置示例](../setup/airsim/)。仓库不包含原地图、编译输出、虚拟磁盘或模型权重。
 
 ## AirSim 和视觉补丁
 
@@ -30,7 +31,7 @@ cd ~/hw-ros2
 
 ```bash
 # 在含 ros2/src/airsim_ros_pkgs 的源码根目录
-patch_file="$HOME/hw-ros2/setup/patches/airsim-ros2.patch"
+patch_file="$HOME/Workspace/Projects/hw-ros2/setup/patches/airsim-ros2.patch"
 git apply --check "$patch_file" && git apply "$patch_file"
 ```
 
@@ -46,7 +47,7 @@ git apply --check "$patch_file" && git apply "$patch_file"
 
 ```bash
 source /opt/ros/humble/setup.bash
-cd ~/hw-ros2/ros2
+cd ~/Workspace/Projects/hw-ros2/ros2
 rosdep check --from-paths src --ignore-src
 colcon build --packages-up-to hw_insight ego_planner
 source install/setup.bash

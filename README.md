@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | 模型如何输出意图、如何纠错 | [决策链](docs/decision-loop.md) · [ROS 2 核心代码](ros2/src/hw_insight/hw_insight/) |
 | 13 个动作、输入字段和坐标系 | [指令协议](ros2/src/hw_insight/COMMAND_PROTOCOL.md) · [消息接口](ros2/src/hw_interface/) |
-| 如何还原运行环境 | [仿真与依赖](docs/simulation.md) · [外部组件补丁](setup/patches/) |
+| 如何还原运行环境 | [Windows AirSim 复现指南](docs/airsim.md) · [Ubuntu 与 ROS 2 依赖](docs/simulation.md) · [外部组件补丁](setup/patches/) |
 | 如何查看决策过程 | [AeroMind WebUI](webui/README.md) |
 | 数据集、脚本和历史实验 | [实验索引](experiments/README.md) · [辅助工具](tools/README.md) |
 | 飞控链、历史设计和联调记录 | [自然语言到 PX4](ros2/src/hw_insight/docs/NATURAL_LANGUAGE_TO_PX4_PIPELINE.md) · [文档地图](ros2/src/hw_insight/docs/DOCUMENTATION_INDEX.md) |

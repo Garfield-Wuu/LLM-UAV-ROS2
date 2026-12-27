@@ -1,0 +1,34 @@
+{
+  "SettingsVersion": 1.2,
+  "SimMode": "Multirotor",
+  "Vehicles": {
+    "SimpleFlight": {
+      "VehicleType": "SimpleFlight",
+      "Cameras": {
+        "CameraDepth1": {
+          "Enabled": true,
+          "CaptureSettings": [
+            {
+              "ImageType": 0,
+              "Width": 640,
+              "Height": 360,
+              "FOV_Degrees": 90
+            },
+            {
+              "ImageType": 1,
+              "Width": 640,
+              "Height": 360,
+              "FOV_Degrees": 90
+            }
+          ],
+          "X": 0.4,
+          "Y": 0,
+          "Z": -0.08,
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        }
+      }
+    }
+  }
+}
