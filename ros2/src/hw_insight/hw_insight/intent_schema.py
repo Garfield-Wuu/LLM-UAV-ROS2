@@ -6,6 +6,7 @@ and low-level parameters are produced later by deterministic code.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, Optional
 
 
@@ -57,13 +58,15 @@ def _none_if_nullish(value: Any) -> Any:
 
 
 def _coerce_float(value: Any) -> Optional[float]:
-    value = _none_if_nullish(value)
-    if value is None:
+    """Keep omitted slots distinct from malformed numeric input."""
+    if value is None or (isinstance(value, str) and value.strip().lower() == 'null'):
         return None
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+    if isinstance(value, bool):
+        raise ValueError('boolean in numeric slot')
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError('non-finite numeric slot')
+    return number
 
 
 def _coerce_bool(value: Any, default: bool = False) -> bool:
@@ -101,16 +104,20 @@ def normalize_intent(raw: Dict[str, Any]) -> Dict[str, Any]:
     out['turn_direction'] = _coerce_enum(raw.get('turn_direction'), ALLOWED_TURN_DIRECTIONS)
     out['magnitude'] = _coerce_enum(raw.get('magnitude'), ALLOWED_MAGNITUDES)
 
-    for key in ('distance_m', 'angle_deg', 'altitude_m', 'speed_mps'):
-        value = _coerce_float(raw.get(key))
-        out[key] = value if value is None else abs(value)
+    try:
+        for key in ('distance_m', 'angle_deg', 'altitude_m', 'speed_mps'):
+            value = _coerce_float(raw.get(key))
+            out[key] = value if value is None else abs(value)
+        confidence = _coerce_float(raw.get('confidence'))
+    except (TypeError, ValueError, OverflowError):
+        # Do not silently replace an invalid distance or altitude with a default.
+        return dict(DEFAULT_INTENT)
 
     query = _none_if_nullish(raw.get('query'))
     out['query'] = query if isinstance(query, str) else None
     out['should_move'] = _coerce_bool(raw.get('should_move'), False)
     out['needs_clarification'] = _coerce_bool(raw.get('needs_clarification'), False)
 
-    confidence = _coerce_float(raw.get('confidence'))
     if confidence is None:
         confidence = 0.0
     out['confidence'] = max(0.0, min(1.0, confidence))

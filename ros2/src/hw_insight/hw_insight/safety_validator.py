@@ -9,11 +9,12 @@ from typing import Any, Dict, Tuple
 SAFETY_ACTIONS = frozenset({'LAND', 'HOVER', 'RTL', 'EMERGENCY_STOP'})
 
 
-def _float_param(params: Dict[str, Any], key: str, default: float = 0.0) -> float:
-    try:
-        return float(params.get(key, default))
-    except (TypeError, ValueError):
-        return default
+_NUMERIC_PARAMS = {
+    'TAKEOFF': ('altitude',),
+    'SET_SPEED': ('speed',),
+    'MOVE_REL': ('dx', 'dy', 'dz', 'duration'),
+    'MOVE_VELOCITY': ('vx', 'vy', 'vz', 'yaw_rate', 'duration'),
+}
 
 
 def validate_command(
@@ -34,8 +35,20 @@ def validate_command(
     if action in SAFETY_ACTIONS:
         return {'action': action, 'params': params}, warnings
 
+    # Validate before clamping: min/max can turn NaN into a maximum speed.
+    for key in _NUMERIC_PARAMS.get(action, ()):
+        if key not in params:
+            continue
+        try:
+            value = float(params[key])
+        except (TypeError, ValueError, OverflowError):
+            return {'action': 'HOVER', 'params': {}}, [f'invalid {key}']
+        if isinstance(params[key], bool) or not math.isfinite(value):
+            return {'action': 'HOVER', 'params': {}}, [f'invalid {key}']
+        params[key] = value
+
     if action == 'TAKEOFF':
-        altitude = abs(_float_param(params, 'altitude', 0.0))
+        altitude = abs(params.get('altitude', 0.0))
         if altitude <= 0.0:
             return {'action': 'HOVER', 'params': {}}, ['takeoff missing altitude']
         if altitude > max_altitude_m:
@@ -44,7 +57,7 @@ def validate_command(
         return {'action': action, 'params': {'altitude': round(altitude, 2)}}, warnings
 
     if action == 'SET_SPEED':
-        speed = abs(_float_param(params, 'speed', 0.0))
+        speed = abs(params.get('speed', 0.0))
         if speed <= 0.0:
             return {'action': 'HOVER', 'params': {}}, ['set_speed missing speed']
         if speed > max_speed_ms:
@@ -53,10 +66,10 @@ def validate_command(
         return {'action': action, 'params': {'speed': round(speed, 2)}}, warnings
 
     if action == 'MOVE_REL':
-        dx = _float_param(params, 'dx')
-        dy = _float_param(params, 'dy')
-        dz = _float_param(params, 'dz')
-        duration = max(0.5, _float_param(params, 'duration', 1.0))
+        dx = params.get('dx', 0.0)
+        dy = params.get('dy', 0.0)
+        dz = params.get('dz', 0.0)
+        duration = max(0.5, params.get('duration', 1.0))
         dist = math.sqrt(dx * dx + dy * dy + dz * dz)
         if dist <= 0.0:
             return {'action': 'HOVER', 'params': {}}, ['zero relative move']
@@ -78,11 +91,11 @@ def validate_command(
         }, warnings
 
     if action == 'MOVE_VELOCITY':
-        vx = max(-max_speed_ms, min(max_speed_ms, _float_param(params, 'vx')))
-        vy = max(-max_speed_ms, min(max_speed_ms, _float_param(params, 'vy')))
-        vz = max(-max_vertical_speed_ms, min(max_vertical_speed_ms, _float_param(params, 'vz')))
-        yaw_rate = max(-max_yaw_rate, min(max_yaw_rate, _float_param(params, 'yaw_rate')))
-        duration = max(0.1, min(max_duration_sec, _float_param(params, 'duration', 1.0)))
+        vx = max(-max_speed_ms, min(max_speed_ms, params.get('vx', 0.0)))
+        vy = max(-max_speed_ms, min(max_speed_ms, params.get('vy', 0.0)))
+        vz = max(-max_vertical_speed_ms, min(max_vertical_speed_ms, params.get('vz', 0.0)))
+        yaw_rate = max(-max_yaw_rate, min(max_yaw_rate, params.get('yaw_rate', 0.0)))
+        duration = max(0.1, min(max_duration_sec, params.get('duration', 1.0)))
         return {
             'action': action,
             'params': {

@@ -89,6 +89,8 @@ def _compile_relative_turn(intent: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 def compile_intent(intent: Dict[str, Any], auto_takeoff_altitude: float = 6.0) -> Tuple[Dict[str, Any], str]:
     """Compile an intent into an action command and return (cmd, reason)."""
     name = intent.get('intent')
+    if intent.get('needs_clarification') is True:
+        return {'action': 'HOVER', 'params': {}}, 'needs_clarification'
 
     if name == 'takeoff':
         altitude = intent.get('altitude_m')

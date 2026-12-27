@@ -72,9 +72,9 @@ def guard_intent(user_text: str, intent: Dict[str, Any]) -> Tuple[Dict[str, Any]
         })
         return out, reasons
 
-    visual_question_terms = ('有人吗', '有没有', '看一下', '看看', '看到吗', '是什么', '前面有什么')
+    visual_question_terms = ('有人吗', '有车吗', '有没有', '看一下', '看看', '看到吗', '是什么', '前面有什么')
     visual_motion_terms = ('飞到', '靠近', '前往', '跟随', '过去', '到')
-    if _has_any(text, visual_question_terms) and not _has_any(text, visual_motion_terms):
+    if _has_any(text, visual_question_terms) and not _has_any(text.replace('看到', ''), visual_motion_terms):
         if out.get('intent') == 'visual_goto':
             reasons.append('visual question downgraded from visual_goto to visual_search')
         out['intent'] = 'visual_search'
